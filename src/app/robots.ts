@@ -11,7 +11,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: isProduction ? ["/api/"] : ["/"],
       },
     ],
-    sitemap: "https://salvationchurchuganda.vercel.app/sitemap.xml",
+    sitemap: "https://www.salvationfamilychurch.org/sitemap.xml",
   };
 }
-
