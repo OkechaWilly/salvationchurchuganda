@@ -19,7 +19,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://salvationchurchuganda.org"),
+  metadataBase: new URL("https://www.salvationfamilychurch.org"),
   title: {
     default: "Salvation Church Uganda",
     template: "%s | Salvation Church Uganda",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_UG",
-    url: "https://salvationchurchuganda.org",
+    url: "https://www.salvationfamilychurch.org",
     siteName: "Salvation Church Uganda",
     title: "Salvation Church Uganda",
     description:
@@ -62,7 +62,7 @@ const churchJsonLd = {
   name: "Salvation Church Uganda",
   description:
     "A community of believers in Namulanda, Entebbe Road, Uganda. Sunday services from 10:00 AM to 1:00 PM with children Sunday School.",
-  url: "https://salvationchurchuganda.vercel.app",
+  url: "https://www.salvationfamilychurch.org",
   telephone: "+256 774 707220",
   address: {
     "@type": "PostalAddress",
