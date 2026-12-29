@@ -1,17 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  ArrowUpRight,
-  Sun,
-  BookOpen,
-  Flame,
-  Users,
-  Megaphone,
-  Droplets,
-  UserCheck,
-  Moon,
-} from "lucide-react";
 import { WEEKLY_GATHERINGS, MONTHLY_GATHERINGS } from "@/lib/constants";
 import { Suspense } from "react";
 import { UpcomingEventsSection } from "@/components/sections/UpcomingEventsSection";
@@ -22,213 +11,97 @@ export const metadata: Metadata = {
     "Find out about gatherings and events at Salvation Church Uganda in Namulanda.",
 };
 
-// Icon mapping for each weekly gathering
-const weeklyIcons = [Sun, BookOpen, Flame, Users] as const;
-
-// Icon mapping for each monthly gathering
-const monthlyIcons = [Megaphone, Droplets, UserCheck, Moon] as const;
-
-// Accent colours per weekly card (warm editorial palette)
-const weeklyAccents = [
-  { bg: "bg-[#CC1120]", text: "text-white", badge: "bg-white/15" },
-  { bg: "bg-[#1A1917]", text: "text-white", badge: "bg-white/10" },
-  { bg: "bg-[#F2F1EB]", text: "text-[#1A1917]", badge: "bg-[#1A1917]/8" },
-  { bg: "bg-[#E8E7E1]", text: "text-[#1A1917]", badge: "bg-[#1A1917]/8" },
-] as const;
-
 export default function EventsPage() {
   return (
     <>
-      {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="relative isolate overflow-hidden bg-[#1A1917] pt-36 pb-20 md:pt-44 md:pb-28">
-        <div className="absolute inset-0 -z-10">
-          <Image
-            src="/images/church/Worship2%20-.jpeg"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center brightness-[1.12] opacity-45"
-          />
-        </div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1A1917]/85 via-[#1A1917]/70 to-[#1A1917]/30" />
-        <div className="container-content">
-          <p className="eyebrow text-[#E05A64] mb-5">Life Together</p>
-          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl text-[#FAF9F6] leading-[0.96] max-w-3xl">
-            Gather. Grow.<br />
-            <span className="italic text-white/65">Be part of it.</span>
-          </h1>
-          <p className="text-white/65 text-base sm:text-lg max-w-xl mt-7 leading-relaxed">
-            Find a gathering that fits your week — from Sunday service to
-            midweek prayer, there is a place for you here.
-          </p>
+      <section className="bg-[#FAF9F6] pt-32 pb-16 md:pt-40 md:pb-24">
+        <div className="container-content grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end">
+          <div className="lg:col-span-7">
+            <p className="eyebrow text-[#CC1120] mb-5">Life together</p>
+            <h1 className="font-display text-5xl sm:text-6xl md:text-7xl text-[#1A1917] leading-[0.96] tracking-tight max-w-3xl">
+              There is a place for you here.
+            </h1>
+            <p className="text-[#6B6A65] text-base sm:text-lg max-w-xl mt-7 leading-relaxed">
+              From Sunday worship to prayer and special gatherings, join us as
+              we grow together in faith.
+            </p>
+          </div>
+          <div className="lg:col-span-5 relative aspect-[4/5] max-h-[440px] overflow-hidden">
+            <Image
+              src="/images/church/Choir%20on%20stage2%20-.jpeg"
+              alt="The church choir leading worship"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover"
+            />
+          </div>
         </div>
       </section>
-
-      {/* ── Photo strip ──────────────────────────────────── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 h-48 md:h-56">
-        {[
-          { src: "/images/church/Choir%20on%20stage2%20-.jpeg", alt: "Church choir leading worship" },
-          { src: "/images/church/Baptism%20certification%20day4%20-.jpeg", alt: "Baptism gathering" },
-          { src: "/images/church/Worship2%20-.jpeg", alt: "Sunday worship" },
-          { src: "/images/church/Pastor%20praying%20for%20people%20-.jpeg", alt: "Prayer ministry" },
-        ].map((img) => (
-          <div key={img.src} className="relative overflow-hidden">
-            <Image
-              src={img.src}
-              alt={img.alt}
-              fill
-              sizes="(max-width: 768px) 50vw, 25vw"
-              className="object-cover object-center hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute inset-0 bg-[#1A1917]/20" />
-          </div>
-        ))}
-      </div>
 
       <Suspense fallback={<div className="min-h-20 bg-[#FAF9F6]" aria-hidden="true" />}>
         <UpcomingEventsSection />
       </Suspense>
 
-      {/* ── Weekly Gatherings ─────────────────────────────── */}
-      <section className="section-padding bg-[#FAF9F6]">
-        <div className="container-content">
-          <div className="mb-12">
+      <section className="section-padding bg-white" aria-labelledby="weekly-heading">
+        <div className="container-content grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+          <div className="lg:col-span-4">
             <p className="eyebrow text-[#CC1120] mb-3">Every week</p>
-            <h2 className="font-display text-4xl sm:text-5xl text-[#1A1917]">
-              Regular gatherings
+            <h2 id="weekly-heading" className="font-display text-4xl sm:text-5xl text-[#1A1917] leading-tight">
+              Our regular gatherings.
             </h2>
-            <p className="text-stone-500 mt-4 max-w-xl text-base leading-relaxed">
-              Four anchors through the week — worship, the Word, intercession,
-              and corporate prayer.
+            <p className="mt-5 text-sm leading-7 text-[#6B6A65] max-w-sm">
+              Make room in your week for worship, the Word, prayer and time
+              together.
             </p>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {WEEKLY_GATHERINGS.map((g, i) => {
-              const Icon = weeklyIcons[i];
-              const accent = weeklyAccents[i];
-              const isLight =
-                accent.bg === "bg-[#F2F1EB]" ||
-                accent.bg === "bg-[#E8E7E1]";
-              return (
-                <div
-                  key={g.day}
-                  className={`${accent.bg} ${accent.text} p-7 flex flex-col justify-between gap-6 group`}
-                >
-                  {/* Top row */}
-                  <div className="flex items-start justify-between">
-                    <span
-                      className={`inline-flex items-center justify-center w-10 h-10 rounded-full ${accent.badge}`}
-                    >
-                      <Icon size={18} aria-hidden="true" />
-                    </span>
-                    <span
-                      className={`text-xs uppercase tracking-widest font-semibold ${
-                        isLight ? "text-stone-500" : "text-white/50"
-                      }`}
-                    >
-                      {g.day}
-                    </span>
-                  </div>
-
-                  {/* Content */}
-                  <div>
-                    <h3
-                      className={`font-display text-2xl leading-tight mb-2 ${
-                        isLight ? "text-[#1A1917]" : "text-white"
-                      }`}
-                    >
-                      {g.name}
-                    </h3>
-                    <p
-                      className={`text-sm font-medium tabular-nums ${
-                        isLight ? "text-stone-600" : "text-white/70"
-                      }`}
-                    >
-                      {g.time}
-                    </p>
-                  </div>
+          <div className="lg:col-span-8 border-y border-[#E8E7E1]">
+            {WEEKLY_GATHERINGS.map((g) => (
+              <div key={g.day} className="grid grid-cols-[minmax(0,1fr)_auto] gap-5 items-center py-5 border-b last:border-b-0 border-[#E8E7E1]">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.16em] text-[#8C8B85]">{g.day}</p>
+                  <h3 className="font-display text-2xl text-[#1A1917] mt-1">{g.name}</h3>
                 </div>
-              );
-            })}
+                <p className="text-sm font-medium text-[#6B6A65] tabular-nums text-right">{g.time}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── Monthly Gatherings ───────────────────────────── */}
-      <section className="section-padding bg-[#F2F1EB]">
+      <section className="section-padding bg-[#F2F1EB]" aria-labelledby="monthly-heading">
         <div className="container-content">
-          <div className="mb-12">
+          <div className="max-w-2xl">
             <p className="eyebrow text-[#CC1120] mb-3">Throughout the month</p>
-            <h2 className="font-display text-4xl sm:text-5xl text-[#1A1917]">
-              Monthly gatherings
+            <h2 id="monthly-heading" className="font-display text-4xl sm:text-5xl text-[#1A1917]">
+              Beyond the weekly rhythm.
             </h2>
-            <p className="text-stone-500 mt-4 max-w-xl text-base leading-relaxed">
-              Special moments woven into the rhythm of each month — from
-              outreach on the streets to overnight worship.
-            </p>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {MONTHLY_GATHERINGS.map((g, i) => {
-              const Icon = monthlyIcons[i];
-              return (
-                <div
-                  key={g.name}
-                  className="bg-white border border-[#E8E7E1] p-7 flex gap-5 group hover:border-[#CC1120]/30 hover:shadow-sm transition-all duration-300"
-                >
-                  {/* Icon column */}
-                  <div className="shrink-0 w-11 h-11 bg-[#FAF9F6] border border-[#E8E7E1] rounded-full flex items-center justify-center text-[#CC1120] group-hover:bg-[#CC1120] group-hover:text-white group-hover:border-[#CC1120] transition-all duration-300">
-                    <Icon size={18} aria-hidden="true" />
-                  </div>
-
-                  {/* Text */}
-                  <div>
-                    <p className="text-xs uppercase tracking-widest text-stone-500 font-semibold mb-1">
-                      {g.frequency}
-                    </p>
-                    <h3 className="font-display text-2xl text-[#1A1917] leading-tight">
-                      {g.name}
-                    </h3>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-x-14">
+            {MONTHLY_GATHERINGS.map((g) => (
+              <div key={g.name} className="py-5 border-t border-[#D8D6CE] flex items-baseline justify-between gap-5">
+                <h3 className="font-display text-2xl text-[#1A1917]">{g.name}</h3>
+                <p className="text-xs text-[#6B6A65] text-right shrink-0">{g.frequency}</p>
+              </div>
+            ))}
           </div>
-
-          <p className="text-sm text-stone-500 mt-7 max-w-xl leading-relaxed">
-            For exact dates and times of monthly gatherings, contact the church
-            team — we would be glad to let you know.
+          <p className="mt-6 text-sm text-[#6B6A65]">
+            For exact dates and times, please contact the church team.
           </p>
         </div>
       </section>
 
-      {/* ── Location reminder ────────────────────────────── */}
-      <section className="section-padding bg-[#1A1917]">
-        <div className="container-content flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+      <section className="section-padding bg-[#1A1917] text-white">
+        <div className="container-content flex flex-col md:flex-row md:items-center md:justify-between gap-7">
           <div>
-            <p className="eyebrow text-[#E05A64] mb-3">Find us</p>
-            <h2 className="font-display text-3xl sm:text-4xl text-white max-w-lg leading-tight">
-              We meet at Namulanda,{" "}
-              <span className="italic text-white/55">near Kajjansi</span>
-            </h2>
-            <p className="text-white/55 text-sm mt-4 max-w-sm leading-relaxed">
-              Along Entebbe Road, Wakiso District. First time? We will be glad
-              to welcome you — reach out before you come.
-            </p>
+            <p className="eyebrow text-[#E05A64] mb-3">Namulanda, Entebbe Road</p>
+            <h2 className="font-display text-3xl sm:text-4xl max-w-xl">We look forward to gathering with you.</h2>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <Link
-              href="/visit"
-              className="inline-flex items-center justify-center gap-2 bg-white text-[#1A1917] hover:bg-[#FAF9F6] px-6 py-4 text-sm font-semibold transition-colors"
-            >
-              Plan your visit <ArrowUpRight size={15} aria-hidden="true" />
+          <div className="flex flex-wrap gap-5">
+            <Link href="/visit" className="inline-flex items-center bg-white text-[#1A1917] px-6 py-4 text-sm font-semibold hover:bg-[#F2F1EB] transition-colors">
+              Plan your visit
             </Link>
-            <Link
-              href="/connect"
-              className="inline-flex items-center justify-center gap-2 border border-white/25 text-white hover:border-white/60 px-6 py-4 text-sm font-semibold transition-colors"
-            >
+            <Link href="/connect" className="inline-flex items-center text-white text-sm font-semibold underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors">
               Contact us
             </Link>
           </div>
