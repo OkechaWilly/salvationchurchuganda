@@ -1,9 +1,11 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 
 async function StaffGate({ children }: { children: ReactNode }) {
+  await connection();
   const supabase = await createClient();
   const { data: claims, error: claimsError } = await supabase.auth.getClaims();
   const userId = claims?.claims.sub;
