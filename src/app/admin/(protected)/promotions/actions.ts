@@ -43,7 +43,6 @@ export async function saveHomepagePromotion(formData: FormData) {
   if (!startsAt || (endsRaw && !endsAt) || (endsAt && new Date(endsAt) <= new Date(startsAt))) {
     redirect("/admin/promotions?error=dates");
   }
-  if (!eventId && enabled) redirect("/admin/promotions?error=event");
 
   const { error } = await supabase.rpc("set_homepage_event_promotion", {
     p_event_id: eventId,
