@@ -21,7 +21,7 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
     return { success: false, message: "Invalid image type." };
   }
 
-  const expectedPrefix = \`events/\${eventId}/\${kind}-\`;
+  const expectedPrefix = "events/" + eventId + "/" + kind + "-";
   const fileName = storagePath.startsWith(expectedPrefix) ? storagePath.slice(expectedPrefix.length) : "";
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/i.test(fileName)) {
     return { success: false, message: "Invalid storage location." };
@@ -35,28 +35,15 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
   const userId = claims?.claims.sub;
   if (claimsError || !userId) return { success: false, message: "Your session has expired. Sign in again." };
 
-  const { data: profile } = await supabase
-    .from("staff_profiles")
-    .select("role, is_active")
-    .eq("id", userId)
-    .maybeSingle();
-
+  const { data: profile } = await supabase.from("staff_profiles").select("role, is_active").eq("id", userId).maybeSingle();
   if (!profile?.is_active || (profile.role !== "admin" && profile.role !== "editor")) {
     return { success: false, message: "You do not have permission to upload event images." };
   }
 
-  const { data: event } = await supabase
-    .from("events")
-    .select("id, status, poster_path, banner_path")
-    .eq("id", eventId)
-    .maybeSingle();
-
+  const { data: event } = await supabase.from("events").select("id, status, poster_path, banner_path").eq("id", eventId).maybeSingle();
   if (!event) return { success: false, message: "The event could not be found." };
 
-  const { data: storedFiles, error: storedFileError } = await supabase.storage
-    .from("church-media")
-    .list(\`events/\${eventId}\`, { search: fileName, limit: 10 });
-
+  const { data: storedFiles, error: storedFileError } = await supabase.storage.from("church-media").list("events/" + eventId, { search: fileName, limit: 10 });
   const fileExists = !storedFileError && storedFiles?.some((file) => file.name === fileName);
   if (!fileExists) return { success: false, message: "The uploaded file could not be verified in church media." };
 
@@ -70,16 +57,11 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
     status: event.status === "published" ? "published" : "draft",
     uploaded_by: userId,
   });
-
   if (mediaError) return { success: false, message: "The image uploaded but its media record could not be saved. Please try again." };
 
   const column = kind === "poster" ? "poster_path" : "banner_path";
   const previousPath = kind === "poster" ? event.poster_path : event.banner_path;
-  const { error: eventError } = await supabase
-    .from("events")
-    .update({ [column]: storagePath, updated_by: userId })
-    .eq("id", eventId);
-
+  const { error: eventError } = await supabase.from("events").update({ [column]: storagePath, updated_by: userId }).eq("id", eventId);
   if (eventError) {
     await supabase.from("media_assets").delete().eq("storage_path", storagePath);
     return { success: false, message: "The image was stored but could not be attached to the event. Please try again." };
@@ -90,7 +72,7 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
     await supabase.storage.from("church-media").remove([previousPath]);
   }
 
-  revalidatePath(\`/admin/events/\${eventId}/edit\`);
+  revalidatePath("/admin/events/" + eventId + "/edit");
   revalidatePath("/admin/events");
   revalidatePath("/events");
   return { success: true };
