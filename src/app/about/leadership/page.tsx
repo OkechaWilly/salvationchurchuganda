@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Phone } from "lucide-react";
@@ -12,9 +13,7 @@ export const metadata: Metadata = {
     "Meet the leadership of Salvation Church Uganda in Namulanda.",
 };
 
-export const instant = false;
-
-export default async function LeadershipPage() {
+async function LeadershipContent() {
   await connection();
   const supabase = await createClient();
   const { data: profileRows } = await supabase.from("leadership_profiles").select("id,full_name,slug,role_title,biography,portrait_path,sort_order").eq("status", "published").not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
@@ -199,4 +198,9 @@ export default async function LeadershipPage() {
       </section>
     </>
   );
+}
+
+
+export default function LeadershipPage() {
+  return <Suspense fallback={<section className="section-padding bg-[#FAF9F6]"><div className="container-content text-sm text-[#6B6A65]">Loading leadership information…</div></section>}><LeadershipContent /></Suspense>;
 }
