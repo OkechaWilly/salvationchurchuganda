@@ -11,6 +11,8 @@ export const metadata: Metadata = {
     "Discover ways to connect at Salvation Church Uganda, including Sunday School for little children.",
 };
 
+export const instant = false;
+
 export default async function MinistriesPage() {
   await connection();
   const supabase = await createClient();
