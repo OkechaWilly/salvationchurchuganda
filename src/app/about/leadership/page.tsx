@@ -12,6 +12,8 @@ export const metadata: Metadata = {
     "Meet the leadership of Salvation Church Uganda in Namulanda.",
 };
 
+export const instant = false;
+
 export default async function LeadershipPage() {
   await connection();
   const supabase = await createClient();
