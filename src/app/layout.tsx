@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import { SiteNav } from "@/components/layout/SiteNav";
@@ -121,7 +122,9 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col bg-[#FAF9F6]">
-        <SiteNav />
+        <Suspense fallback={<div className="h-20 border-b border-[#E8E7E1] bg-[#FAF9F6]" aria-hidden="true" />}>
+          <SiteNav />
+        </Suspense>
         <main id="main-content" className="flex-1">
           {children}
         </main>
