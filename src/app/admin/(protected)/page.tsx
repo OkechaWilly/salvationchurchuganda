@@ -24,12 +24,14 @@ export default async function AdminDashboardPage() {
       </p>
 
       <div className="mt-10 grid gap-px border border-[#D1D0CA] bg-[#D1D0CA] sm:grid-cols-2">
+        {profile?.role === "admin" ? (
         <div className="bg-[#FAF9F6] p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CC1120]">Administration</p>
           <p className="mt-3 text-2xl text-[#1A1917]">Staff & permissions</p>
           <p className="mt-2 text-sm text-[#6B6A65]">Review staff access and manage invitations and roles. Administrator access is required.</p>
           <Link href="/admin/staff" className="mt-5 inline-flex border-b border-[#CC1120] pb-1 text-sm font-semibold text-[#CC1120] transition hover:text-[#A50E1A]">Manage staff</Link>
         </div>
+        ) : null}
         <div className="bg-[#FAF9F6] p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CC1120]">
             Your access
