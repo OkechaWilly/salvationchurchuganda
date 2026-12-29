@@ -54,14 +54,16 @@ async function PublicEventContent({ params }: Props) {
   const { supabase, event } = await loadEvent(slug);
   if (!event) notFound();
 
-  const isSample = event.slug === PREVIEW_SAMPLE_EVENT.slug && isPreviewDeployment;\n  const heroPath = event.banner_path ?? event.poster_path;
+  const isSample = event.slug === PREVIEW_SAMPLE_EVENT.slug && isPreviewDeployment;
+  const heroPath = event.banner_path ?? event.poster_path;
   const heroImage = heroPath
     ? await supabase.storage.from("church-media").createSignedUrl(heroPath, 3600)
     : { data: null };
   const posterImage = event.poster_path && event.poster_path !== heroPath
     ? await supabase.storage.from("church-media").createSignedUrl(event.poster_path, 3600)
     : { data: null };
-  const heroImageUrl = heroImage.data?.signedUrl ?? (isSample ? PREVIEW_SAMPLE_EVENT.image : null);\n  const phoneDigits = (event.contact_phone ?? "").replace(/[^0-9]/g, "");
+  const heroImageUrl = heroImage.data?.signedUrl ?? (isSample ? PREVIEW_SAMPLE_EVENT.image : null);
+  const phoneDigits = (event.contact_phone ?? "").replace(/[^0-9]/g, "");
   const whatsappUrl = phoneDigits ? "https://wa.me/" + phoneDigits : null;
 
   return (
