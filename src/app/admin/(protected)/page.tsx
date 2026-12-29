@@ -1,6 +1,8 @@
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminDashboardPage() {
+  await connection();
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
 
