@@ -26,7 +26,7 @@ async function loadAnnouncement(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const { item } = await loadAnnouncement(slug);
+  const { supabase, item } = await loadAnnouncement(slug);
   return item ? { title: item.title, description: item.body.slice(0, 155) } : { title: "Announcement not found" };
 }
 
@@ -35,7 +35,7 @@ export default async function AnnouncementPage({ params }: Props) {
   const { slug } = await params;
   const { item } = await loadAnnouncement(slug);
   if (!item) notFound();
-  const image = item.image_path ? await createClient().then((client) => client.storage.from("church-media").createSignedUrl(item.image_path!, 3600)) : { data: null };
+  const image = item.image_path ? await supabase.storage.from("church-media").createSignedUrl(item.image_path, 3600) : { data: null };
   return <main>
     <section className="bg-[#1A1917] pb-16 pt-36 sm:pb-20 sm:pt-44">
       <div className="container-content">
