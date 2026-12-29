@@ -29,16 +29,15 @@ export async function proxy(request: NextRequest) {
         });
 
         if (headers) {
-          headers.forEach((value, key) => response.headers.set(key, value));
+          Object.entries(headers).forEach(([key, value]) => {
+            response.headers.set(key, value);
+          });
         }
       },
     },
   });
 
-  // Verify the JWT and refresh an expired session when possible.
-  // Staff authorisation is checked separately against staff_profiles.
   await supabase.auth.getClaims();
-
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
