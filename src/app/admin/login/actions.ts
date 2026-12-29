@@ -22,7 +22,7 @@ export async function signIn(formData: FormData) {
   }
 
   const { data: claims, error: claimsError } = await supabase.auth.getClaims();
-  const userId = claims?.sub;
+  const userId = claims?.claims.sub;
 
   if (claimsError || !userId) {
     await supabase.auth.signOut({ scope: "local" });
