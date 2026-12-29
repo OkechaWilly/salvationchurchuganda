@@ -1,18 +1,110 @@
 "use server";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-function v(f:FormData,k:string,n:number){const x=f.get(k);return typeof x==="string"?x.trim().slice(0,n):"";}
-export async function saveMinistry(f:FormData){
- const supabase=await createClient(); const {data:c}=await supabase.auth.getClaims(); const uid=c?.claims.sub;
- if(!uid) redirect("/admin/login");
- const {data:p}=await supabase.from("staff_profiles").select("role,is_active").eq("id",uid).maybeSingle();
- if(!p?.is_active||!["admin","editor"].includes(p.role)) redirect("/admin?error=permission");
- const id=v(f,"id",36), name=v(f,"name",120), slug=v(f,"slug",140).toLowerCase(), summary=v(f,"summary",400), description=v(f,"description",6000), image=v(f,"image_path",500), contact=v(f,"contact_name",120), email=v(f,"contact_email",254), phone=v(f,"contact_phone",40), status=v(f,"status",20), order=Number(v(f,"sort_order",8)||0);
- if(!name||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||!["draft","published","archived"].includes(status)||!Number.isInteger(order)||order<0||order>999) redirect("/admin/ministries?error=details");
- const patch={name,slug,summary:summary||null,description:description||null,image_path:image||null,contact_name:contact||null,contact_email:email||null,contact_phone:phone||null,status,sort_order:order,published_at:status==="published"?new Date().toISOString():null,updated_by:uid};
- const q=id?supabase.from("ministries").update(patch).eq("id",id):supabase.from("ministries").insert({...patch,created_by:uid});
- const {error}=await q; if(error) redirect("/admin/ministries?error=save");
- for(const path of ["/admin/ministries","/ministries","/"]) revalidatePath(path);
- redirect("/admin/ministries?saved=1");
+
+function value(form: FormData, key: string, max: number) {
+  const raw = form.get(key);
+  return typeof raw === "string" ? raw.trim().slice(0, max) : "";
+}
+
+export async function saveMinistry(form: FormData) {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims.sub;
+
+  if (!userId) redirect("/admin/login");
+
+  const { data: staff } = await supabase
+    .from("staff_profiles")
+    .select("role, is_active")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (!staff?.is_active || !["admin", "editor"].includes(staff.role)) {
+    redirect("/admin?error=permission");
+  }
+
+  const id = value(form, "id", 36);
+  const name = value(form, "name", 120);
+  const slug = value(form, "slug", 140).toLowerCase();
+  const summary = value(form, "summary", 400);
+  const description = value(form, "description", 6000);
+  const imagePath = value(form, "image_path", 500);
+  const contactName = value(form, "contact_name", 120);
+  const email = value(form, "contact_email", 254);
+  const phone = value(form, "contact_phone", 40);
+  const status = value(form, "status", 20);
+  const sortOrder = Number(value(form, "sort_order", 8) || 0);
+
+  if (
+    !name ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+    !["draft", "published", "archived"].includes(status) ||
+    !Number.isInteger(sortOrder) ||
+    sortOrder < 0 ||
+    sortOrder > 999 ||
+    (email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+  ) {
+    redirect("/admin/ministries?error=details");
+  }
+
+  if (imagePath) {
+    const { data: media } = await supabase
+      .from("media_assets")
+      .select("storage_path")
+      .eq("bucket_id", "church-media")
+      .eq("storage_path", imagePath)
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (!media) redirect("/admin/ministries?error=media");
+  }
+
+  let publishedAt: string | null = null;
+  if (status === "published") {
+    if (id) {
+      const { data: existing } = await supabase
+        .from("ministries")
+        .select("status, published_at")
+        .eq("id", id)
+        .maybeSingle();
+      if (!existing) redirect("/admin/ministries?error=notfound");
+      publishedAt =
+        existing.status === "published" && existing.published_at
+          ? existing.published_at
+          : new Date().toISOString();
+    } else {
+      publishedAt = new Date().toISOString();
+    }
+  }
+
+  const payload = {
+    name,
+    slug,
+    summary: summary || null,
+    description: description || null,
+    image_path: imagePath || null,
+    contact_name: contactName || null,
+    contact_email: email || null,
+    contact_phone: phone || null,
+    status,
+    sort_order: sortOrder,
+    published_at: publishedAt,
+    updated_by: userId,
+  };
+
+  const query = id
+    ? supabase.from("ministries").update(payload).eq("id", id)
+    : supabase.from("ministries").insert({ ...payload, created_by: userId });
+
+  const { error } = await query;
+  if (error) redirect("/admin/ministries?error=save");
+
+  for (const path of ["/admin/ministries", "/ministries", "/"]) {
+    revalidatePath(path);
+  }
+
+  redirect("/admin/ministries?saved=1");
 }
