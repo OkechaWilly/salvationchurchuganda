@@ -39,7 +39,7 @@ export default async function HomepagePromotionPage({ searchParams }: { searchPa
       <Link href="/admin" className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8C8B85] hover:text-[#CC1120]">Dashboard</Link>
       <p className="eyebrow mt-6">Homepage content</p>
       <h1 className="mt-2 text-4xl sm:text-5xl">Homepage promotion</h1>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6B6A65]">Choose one published event or campaign to feature in the slim announcement strip directly beneath the homepage hero. It will appear only during its display window.</p>
+      <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6B6A65]">Choose one published event, campaign or announcement to feature in the slim strip directly beneath the homepage hero. It will appear only during its display window.</p>
 
       {params.saved ? <p role="status" className="mt-8 border-l-2 border-[#477A58] bg-[#EAF1EB] px-4 py-3 text-sm text-[#31543C]">Homepage promotion saved.</p> : null}
       {params.disabled ? <p role="status" className="mt-8 border-l-2 border-[#477A58] bg-[#EAF1EB] px-4 py-3 text-sm text-[#31543C]">Homepage promotion switched off.</p> : null}
@@ -87,7 +87,7 @@ export default async function HomepagePromotionPage({ searchParams }: { searchPa
           <div className="mt-7 border-t border-[#E8E7E1] pt-5 text-xs leading-6 text-[#8C8B85]">
             <p>One promotion at a time.</p>
             <p>Start and end times use Uganda time (UTC+3).</p>
-            <p>Past events and drafts cannot be promoted.</p>
+            <p>Drafts and archived content cannot be promoted.</p>
           </div>
         </aside>
       </div>
