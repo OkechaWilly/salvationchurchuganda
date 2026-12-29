@@ -49,6 +49,13 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
         <div className="bg-[#FAF9F6] p-6 sm:p-8">
+        <div className="bg-[#FAF9F6] p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CC1120]">Content management</p>
+          <p className="mt-3 text-2xl text-[#1A1917]">Announcements</p>
+          <p className="mt-2 text-sm text-[#6B6A65]">Publish church notices, service changes, ministry programmes and visiting ministers.</p>
+          <Link href="/admin/announcements" className="mt-5 inline-flex border-b border-[#CC1120] pb-1 text-sm font-semibold text-[#CC1120] transition hover:text-[#A50E1A]">Open announcements manager</Link>
+        </div>
+        <div className="bg-[#FAF9F6] p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CC1120]">Homepage content</p>
           <p className="mt-3 text-2xl text-[#1A1917]">Homepage promotion</p>
           <p className="mt-2 text-sm text-[#6B6A65]">Feature one published event or campaign beneath the homepage hero, with a scheduled display window.</p>
