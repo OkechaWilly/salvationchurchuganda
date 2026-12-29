@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
@@ -11,9 +12,7 @@ export const metadata: Metadata = {
     "Discover ways to connect at Salvation Church Uganda, including Sunday School for little children.",
 };
 
-export const instant = false;
-
-export default async function MinistriesPage() {
+async function MinistriesContent() {
   await connection();
   const supabase = await createClient();
   const { data: ministryRows } = await supabase.from("ministries").select("id,name,slug,summary,description,image_path,sort_order").eq("status", "published").not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
@@ -113,4 +112,9 @@ export default async function MinistriesPage() {
       </section>
     </>
   );
+}
+
+
+export default function MinistriesPage() {
+  return <Suspense fallback={<section className="section-padding bg-[#FAF9F6]"><div className="container-content text-sm text-[#6B6A65]">Loading ministry information…</div></section>}><MinistriesContent /></Suspense>;
 }
