@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PublicEventPage({ params }: Props) {
+async function PublicEventContent({ params }: Props) {
   await connection();
   const { slug } = await params;
   const { supabase, event } = await loadEvent(slug);
@@ -117,5 +118,13 @@ export default async function PublicEventPage({ params }: Props) {
         </div>
       </section>
     </>
+  );
+}
+
+export default function PublicEventPage(props: Props) {
+  return (
+    <Suspense fallback={<div className="min-h-[70vh] bg-[#FAF9F6]" aria-hidden="true" />}>
+      <PublicEventContent {...props} />
+    </Suspense>
   );
 }
