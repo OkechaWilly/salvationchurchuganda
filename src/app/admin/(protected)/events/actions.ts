@@ -112,7 +112,12 @@ export async function createEvent(formData: FormData) {
 
   revalidatePath("/admin/events");
   revalidatePath("/events");
-  redirect("/admin/events?created=1");
+  const { data: created } = await supabase
+    .from("events")
+    .select("id")
+    .eq("slug", parsed.slug)
+    .maybeSingle();
+  redirect(created ? `/admin/events/${created.id}/edit?created=1` : "/admin/events");
 }
 
 export async function updateEvent(formData: FormData) {
@@ -149,6 +154,21 @@ export async function updateEvent(formData: FormData) {
 
   if (error) {
     redirect(error.code === "23505" ? `/admin/events/${id}/edit?error=slug` : `/admin/events/${id}/edit?error=save`);
+  }
+
+  if (parsed.status === "published" || parsed.status === "draft") {
+    const { data: media } = await supabase
+      .from("events")
+      .select("poster_path, banner_path")
+      .eq("id", id)
+      .maybeSingle();
+    const paths = [media?.poster_path, media?.banner_path].filter((path): path is string => Boolean(path));
+    if (paths.length) {
+      await supabase
+        .from("media_assets")
+        .update({ status: parsed.status })
+        .in("storage_path", paths);
+    }
   }
 
   revalidatePath("/admin/events");
