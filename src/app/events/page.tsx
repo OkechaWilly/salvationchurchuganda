@@ -15,6 +15,8 @@ import {
 import { WEEKLY_GATHERINGS, MONTHLY_GATHERINGS } from "@/lib/constants";
 import { Suspense } from "react";
 import { UpcomingEventsSection } from "@/components/sections/UpcomingEventsSection";
+import { Suspense } from "react";
+import { UpcomingEventsSection } from "@/components/sections/UpcomingEventsSection";
 
 export const metadata: Metadata = {
   title: "Events",
@@ -85,6 +87,10 @@ export default function EventsPage() {
           </div>
         ))}
       </div>
+
+      <Suspense fallback={<div className="min-h-20 bg-[#FAF9F6]" aria-hidden="true" />}>
+        <UpcomingEventsSection />
+      </Suspense>
 
       <Suspense fallback={<div className="min-h-20 bg-[#FAF9F6]" aria-hidden="true" />}>
         <UpcomingEventsSection />
