@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AnnouncementPage({ params }: Props) {
   await connection();
   const { slug } = await params;
-  const { item } = await loadAnnouncement(slug);
+  const { supabase, item } = await loadAnnouncement(slug);
   if (!item) notFound();
   const image = item.image_path ? await supabase.storage.from("church-media").createSignedUrl(item.image_path, 3600) : { data: null };
   return <main>
