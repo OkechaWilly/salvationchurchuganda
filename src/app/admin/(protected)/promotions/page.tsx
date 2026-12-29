@@ -20,12 +20,14 @@ export default async function HomepagePromotionPage({ searchParams }: { searchPa
   const { data: profile } = await supabase.from("staff_profiles").select("role, is_active").eq("id", userId).maybeSingle();
   if (!profile?.is_active || (profile.role !== "admin" && profile.role !== "editor")) redirect("/admin");
 
-  const [{ data: events }, { data: promotion }] = await Promise.all([
+  const [{ data: events }, { data: announcements }, { data: promotion }] = await Promise.all([
     supabase.from("events").select("id, title, event_type, starts_at, status").eq("status", "published").order("starts_at", { ascending: true }),
-    supabase.from("homepage_promotions").select("id, event_id, starts_at, ends_at, is_enabled, created_at").order("is_enabled", { ascending: false }).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("announcements").select("id, title, announcement_type, starts_at, status").eq("status", "published").order("published_at", { ascending: false }),
+    supabase.from("homepage_promotions").select("id, event_id, announcement_id, starts_at, ends_at, is_enabled, created_at").order("is_enabled", { ascending: false }).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   const selected = promotion?.event_id ?? "";
+  const selectedAnnouncement = promotion?.announcement_id ?? "";
   const now = new Date();
   const activeNow = Boolean(promotion?.is_enabled && new Date(promotion.starts_at) <= now && (!promotion.ends_at || new Date(promotion.ends_at) > now));
   const startDefault = localInput(promotion?.starts_at) || localInput(now.toISOString());
@@ -51,7 +53,12 @@ export default async function HomepagePromotionPage({ searchParams }: { searchPa
             <option value="">No homepage promotion</option>
             {(events ?? []).map((event) => <option key={event.id} value={event.id}>{event.event_type === "campaign" ? "Campaign · " : "Event · "}{event.title}</option>)}
           </select>
-          <p className="mt-2 text-xs leading-5 text-[#8C8B85]">Only published events and campaigns are available. The poster or banner attached to the selected item will be used automatically.</p>
+          <label htmlFor="announcement_id" className="mt-7 block text-xs font-bold uppercase tracking-[0.12em] text-[#6B6A65]">Or feature an announcement</label>
+          <select id="announcement_id" name="announcement_id" defaultValue={selectedAnnouncement} className="mt-3 w-full border border-[#D1D0CA] bg-[#FAF9F6] px-4 py-3 text-sm text-[#1A1917]">
+            <option value="">No announcement selected</option>
+            {(announcements ?? []).map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+          </select>
+          <p className="mt-2 text-xs leading-5 text-[#8C8B85]">Choose one item only. Published content and its uploaded artwork will be used automatically.</p>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
             <div>
