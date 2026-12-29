@@ -2,6 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import Image from "next/image";
+
+async function AnnouncementCardArtwork({ path, title }: { path: string; title: string }) {
+  const supabase = await createClient();
+  const { data } = await supabase.storage.from("church-media").createSignedUrl(path, 3600);
+  if (!data?.signedUrl) return null;
+  return <div className="relative mb-5 aspect-[16/9] overflow-hidden bg-[#E8E7E1]"><Image src={data.signedUrl} alt={"Artwork for " + title} fill unoptimized sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" /></div>;
+}
 
 export const metadata: Metadata = {
   title: "Announcements",
@@ -18,7 +26,7 @@ export default async function AnnouncementsPage() {
   const supabase = await createClient();
   const now = new Date().toISOString();
   const { data: items } = await supabase.from("announcements")
-    .select("id,title,slug,body,announcement_type,starts_at,ends_at,status,published_at")
+    .select("id,title,slug,body,announcement_type,starts_at,ends_at,status,published_at,image_path")
     .in("status", ["published", "archived"])
     .not("published_at", "is", null)
     .lte("published_at", now)
@@ -44,6 +52,7 @@ export default async function AnnouncementsPage() {
         <h2 className="font-display text-4xl text-[#1A1917] sm:text-5xl">Church updates</h2>
         {current.length ? <div className="mt-9 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {current.map((item) => <article key={item.id} className="border-t border-[#D1D0CA] py-6">
+            {item.image_path ? <AnnouncementCardArtwork path={item.image_path} title={item.title} /> : null}
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#CC1120]">{labels[item.announcement_type] ?? "Church update"}</p>
             <h3 className="mt-3 font-display text-2xl leading-tight text-[#1A1917]">{item.title}</h3>
             <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm leading-6 text-[#6B6A65]">{item.body}</p>
