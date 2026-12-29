@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Phone } from "lucide-react";
 import { CHURCH_CONTACT } from "@/lib/constants";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -71,42 +70,8 @@ async function LeadershipContent() {
                   sizes="(max-width: 768px) 100vw, 42vw"
                   className="object-cover object-top"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-white/60 mb-1">
-                    Lead Pastor
-                  </p>
-                  <p className="font-display text-2xl text-white">
-                    Pastor Nijel Rawlins
-                  </p>
-                  <p className="text-xs text-white/60 mt-1">
-                    Salvation Church Uganda
-                  </p>
-                </div>
               </div>
 
-              {/* Contact card below portrait */}
-              <div className="mt-5 p-5 bg-white border border-[#E8E7E1]">
-                <p className="text-xs uppercase tracking-widest text-stone-500 font-semibold mb-3">
-                  Reach the church
-                </p>
-                <a
-                  href={`tel:${CHURCH_CONTACT.phoneTel}`}
-                  className="flex items-center gap-2 text-sm font-semibold text-[#1A1917] hover:text-[#CC1120] transition-colors"
-                >
-                  <Phone size={14} className="text-[#CC1120]" aria-hidden="true" />
-                  {CHURCH_CONTACT.phone}
-                </a>
-                {CHURCH_CONTACT.alternatePhone && (
-                  <a
-                    href={`tel:${CHURCH_CONTACT.alternatePhoneTel}`}
-                    className="flex items-center gap-2 text-sm text-stone-500 hover:text-[#CC1120] transition-colors mt-1.5"
-                  >
-                    <Phone size={14} className="opacity-0" aria-hidden="true" />
-                    {CHURCH_CONTACT.alternatePhone}
-                  </a>
-                )}
-              </div>
             </div>
 
             {/* Text */}
@@ -139,19 +104,16 @@ async function LeadershipContent() {
                     "Reaching our neighbourhood and nation with the gospel.",
                     "Raising the next generation in the ways of Jesus.",
                   ].map((line) => (
-                    <div key={line} className="flex items-start gap-3">
-                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#CC1120] shrink-0" />
-                      <p className="text-sm text-stone-600 leading-relaxed">{line}</p>
-                    </div>
+                    <p key={line} className="text-sm text-stone-600 leading-relaxed">{line}</p>
                   ))}
                 </div>
               </div>
 
               <Link
                 href="/connect"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#CC1120] mt-8 hover:gap-3 transition-all"
+                className="inline-block text-sm font-semibold text-[#CC1120] mt-8 underline underline-offset-4 decoration-[#CC1120]/50 hover:decoration-[#CC1120] transition-colors"
               >
-                Contact the church <ArrowUpRight size={15} aria-hidden="true" />
+                Contact the church
               </Link>
             </div>
           </div>
@@ -190,9 +152,9 @@ async function LeadershipContent() {
           </div>
           <Link
             href="/about"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#CC1120] shrink-0"
+            className="inline-block text-sm font-semibold text-[#CC1120] shrink-0 underline underline-offset-4 decoration-[#CC1120]/50 hover:decoration-[#CC1120] transition-colors"
           >
-            About Salvation Church <ArrowUpRight size={15} aria-hidden="true" />
+            About Salvation Church
           </Link>
         </div>
       </section>
