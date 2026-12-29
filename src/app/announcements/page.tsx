@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import Image from "next/image";
@@ -21,7 +22,7 @@ const labels: Record<string, string> = {
   visiting_minister: "Visiting minister", community: "Community", notice: "Important notice",
 };
 
-export default async function AnnouncementsPage() {
+async function AnnouncementsContent() {
   await connection();
   const supabase = await createClient();
   const now = new Date().toISOString();
@@ -66,4 +67,8 @@ export default async function AnnouncementsPage() {
       </div>
     </section>
   </main>;
+}
+
+export default function AnnouncementsPage() {
+  return <Suspense fallback={<div className="min-h-[60vh] bg-[#FAF9F6]" aria-hidden="true" />}><AnnouncementsContent /></Suspense>;
 }
