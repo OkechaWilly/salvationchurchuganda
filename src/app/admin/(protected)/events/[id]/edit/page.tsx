@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { EventForm } from "../../EventForm";
 import { updateEvent, archiveEvent } from "../../actions";
+import { EventMediaUpload } from "../../EventMediaUpload";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -22,6 +23,15 @@ export default async function EditEventPage({ params, searchParams }: Props) {
   ]);
   if (!event) notFound();
 
+  const [poster, banner] = await Promise.all([
+    event.poster_path
+      ? supabase.storage.from("church-media").createSignedUrl(event.poster_path, 3600)
+      : Promise.resolve({ data: null, error: null }),
+    event.banner_path
+      ? supabase.storage.from("church-media").createSignedUrl(event.banner_path, 3600)
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+
   const error = query.error === "slug"
     ? "That page address is already in use. Choose a different one."
     : query.error === "details"
@@ -39,6 +49,19 @@ export default async function EditEventPage({ params, searchParams }: Props) {
       <div className="mt-10 border-t border-[#D1D0CA] pt-8">
         <EventForm action={updateEvent} event={event} submitLabel="Save changes" error={error} />
       </div>
+
+      <div className="mt-12 border-t border-[#D1D0CA] pt-8">
+        <p className="eyebrow">Event artwork</p>
+        <h2 className="mt-2 text-3xl">Posters & banners</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-7 text-[#6B6A65]">
+          Add the official event artwork. Images remain in the private church media library and are made available to visitors only when the content is published.
+        </p>
+        <div className="mt-6">
+          <EventMediaUpload eventId={event.id} kind="poster" initialPath={event.poster_path} initialUrl={poster.data?.signedUrl ?? null} />
+          <EventMediaUpload eventId={event.id} kind="banner" initialPath={event.banner_path} initialUrl={banner.data?.signedUrl ?? null} />
+        </div>
+      </div>
+
       {event.status !== "archived" ? (
         <div className="mt-12 border-t border-[#D1D0CA] pt-8">
           <h2 className="text-xl">Archive this event</h2>
