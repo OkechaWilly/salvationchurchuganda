@@ -12,7 +12,25 @@ export async function registerAnnouncementMedia(formData: FormData): Promise<Res
   const fileSize = Number(formData.get("file_size_bytes") ?? 0);
   const title = String(formData.get("title") ?? "").trim().slice(0, 120);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { success: false, message: "Invalid announcement." };
-  if (!storagePath.startsWith(`announcements/${id}/`) || storagePath.length > 500) return { success: false, message: "Invalid media path." };
+  const expectedPath = new RegExp(
+    `^announcements/${id}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp)"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+type Result = { success: true } | { success: false; message: string };
+
+export async function registerAnnouncementMedia(formData: FormData): Promise<Result> {
+  const id = String(formData.get("announcement_id") ?? "");
+  const storagePath = String(formData.get("storage_path") ?? "");
+  const mimeType = String(formData.get("mime_type") ?? "");
+  const fileSize = Number(formData.get("file_size_bytes") ?? 0);
+  const title = String(formData.get("title") ?? "").trim().slice(0, 120);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { success: false, message: "Invalid announcement." };
+,
+    "i",
+  );
+  if (!expectedPath.test(storagePath)) return { success: false, message: "Invalid media path." };
   if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType) || !Number.isInteger(fileSize) || fileSize < 1 || fileSize > 5 * 1024 * 1024) return { success: false, message: "Use a JPEG, PNG or WebP image no larger than 5 MB." };
   const supabase = await createClient();
   const { data: claims, error: claimsError } = await supabase.auth.getClaims();
