@@ -14,12 +14,25 @@ export async function UpcomingEventsSection() {
     .limit(30);
 
   const now = Date.now();
-  const upcoming = (data ?? []).filter((event) =>
+  const realUpcoming = (data ?? []).filter((event) =>
     event.status === "published" && (!event.starts_at || new Date(event.starts_at).getTime() >= now)
   );
   const past = (data ?? []).filter((event) =>
     event.status === "archived" || (event.starts_at && new Date(event.starts_at).getTime() < now)
   ).sort((a, b) => (b.starts_at ?? "").localeCompare(a.starts_at ?? ""));
+  const sampleEvent = isPreviewDeployment && realUpcoming.length === 0 && past.length === 0 ? {
+    id: "preview-sample-event",
+    title: PREVIEW_SAMPLE_EVENT.title,
+    slug: PREVIEW_SAMPLE_EVENT.slug,
+    summary: PREVIEW_SAMPLE_EVENT.summary,
+    event_type: PREVIEW_SAMPLE_EVENT.event_type,
+    starts_at: PREVIEW_SAMPLE_EVENT.starts_at,
+    venue: PREVIEW_SAMPLE_EVENT.venue,
+    poster_path: null,
+    banner_path: null,
+    status: "published",
+  } : null;
+  const upcoming = sampleEvent ? [sampleEvent] : realUpcoming;
 
   if (!upcoming.length && !past.length) return null;
 
@@ -33,13 +46,13 @@ export async function UpcomingEventsSection() {
       {featured ? (
         <section className="section-padding bg-[#FAF9F6]">
           <div className="container-content">
-            <p className="eyebrow mb-3">Coming up at Salvation</p>
+            <p className="eyebrow mb-3">{featured?.slug === PREVIEW_SAMPLE_EVENT.slug && isPreviewDeployment ? "Preview test content" : "Coming up at Salvation"}</p>
             <h2 className="font-display text-4xl text-[#1A1917] sm:text-5xl">Special events</h2>
             <p className="mt-4 mb-10 max-w-xl text-base leading-relaxed text-stone-500">Gather with us for the moments and programmes happening beyond our regular weekly rhythm.</p>
             <Link href={"/events/" + featured.slug} className="group grid overflow-hidden border border-[#E8E7E1] bg-white md:grid-cols-[1.1fr_0.9fr]">
               <div className="relative min-h-[260px] overflow-hidden bg-[#E8E7E1] md:min-h-[390px]">
-                {image.data?.signedUrl ? (
-                  <img src={image.data.signedUrl} alt={"Artwork for " + featured.title} className="absolute inset-0 h-full w-full object-cover" />
+                {imageUrl ? (
+                  <img src={imageUrl} alt={"Artwork for " + featured.title} className="absolute inset-0 h-full w-full object-cover" />
                 ) : <div className="absolute inset-0 flex items-center justify-center bg-[#1A1917] px-8 text-center font-display text-4xl text-white">{featured.title}</div>}
               </div>
               <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
