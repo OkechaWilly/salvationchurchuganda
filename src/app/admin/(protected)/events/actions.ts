@@ -183,12 +183,25 @@ export async function archiveEvent(formData: FormData) {
   }
 
   const { supabase, userId } = await getWriter();
+  const { data: event, error: readError } = await supabase
+    .from("events")
+    .select("poster_path, banner_path")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (readError || !event) redirect("/admin/events?error=missing");
+
   const { error } = await supabase
     .from("events")
     .update({ status: "archived", updated_by: userId })
     .eq("id", id);
 
   if (error) redirect("/admin/events?error=save");
+
+  const paths = [event.poster_path, event.banner_path].filter((path): path is string => Boolean(path));
+  if (paths.length) {
+    await supabase.from("media_assets").update({ status: "archived" }).in("storage_path", paths);
+  }
 
   revalidatePath("/admin/events");
   revalidatePath("/events");
