@@ -16,7 +16,7 @@ export async function registerAnnouncementMedia(formData: FormData): Promise<Res
     return { success: false, message: "Invalid announcement." };
   }
 
-  const expectedPrefix = \`announcements/\${id}/\`;
+  const expectedPrefix = "announcements/" + id + "/";
   const fileName = storagePath.startsWith(expectedPrefix) ? storagePath.slice(expectedPrefix.length) : "";
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/i.test(fileName)) {
     return { success: false, message: "Invalid media path." };
@@ -38,9 +38,7 @@ export async function registerAnnouncementMedia(formData: FormData): Promise<Res
   const { data: announcement } = await supabase.from("announcements").select("id,status,image_path").eq("id", id).maybeSingle();
   if (!announcement) return { success: false, message: "Announcement not found." };
 
-  const { data: files, error: listError } = await supabase.storage
-    .from("church-media")
-    .list(\`announcements/\${id}\`, { search: fileName, limit: 10 });
+  const { data: files, error: listError } = await supabase.storage.from("church-media").list("announcements/" + id, { search: fileName, limit: 10 });
   if (listError || !files?.some((file) => file.name === fileName)) {
     return { success: false, message: "Uploaded image could not be verified." };
   }
