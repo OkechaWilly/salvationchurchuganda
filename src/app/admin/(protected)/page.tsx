@@ -2,9 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
-  const {
-    data: { claims },
-  } = await supabase.auth.getClaims();
+  const { data: claims } = await supabase.auth.getClaims();
 
   const { data: profile } = await supabase
     .from("staff_profiles")
