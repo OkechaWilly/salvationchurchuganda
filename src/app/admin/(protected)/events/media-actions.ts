@@ -44,11 +44,19 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
 
   const { data: event } = await supabase
     .from("events")
-    .select("id, status")
+    .select("id, status, poster_path, banner_path")
     .eq("id", eventId)
     .maybeSingle();
 
   if (!event) return { success: false, message: "The event could not be found." };
+
+  const { data: storedFiles, error: storedFileError } = await supabase.storage
+    .from("church-media")
+    .list(`events/${eventId}`, { search: storagePath.split("/").pop(), limit: 10 });
+
+  const requestedFileName = storagePath.split("/").pop();
+  const fileExists = !storedFileError && storedFiles?.some((file) => file.name === requestedFileName);
+  if (!fileExists) return { success: false, message: "The uploaded file could not be verified in church media." };
 
   const { error: mediaError } = await supabase.from("media_assets").insert({
     title: title || (kind === "poster" ? "Event poster" : "Event banner"),
@@ -64,12 +72,21 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
   if (mediaError) return { success: false, message: "The image uploaded but its media record could not be saved. Please try again." };
 
   const column = kind === "poster" ? "poster_path" : "banner_path";
+  const previousPath = kind === "poster" ? event.poster_path : event.banner_path;
   const { error: eventError } = await supabase
     .from("events")
     .update({ [column]: storagePath, updated_by: userId })
     .eq("id", eventId);
 
-  if (eventError) return { success: false, message: "The image was stored but could not be attached to the event. Please contact the administrator." };
+  if (eventError) {
+    await supabase.from("media_assets").delete().eq("storage_path", storagePath);
+    return { success: false, message: "The image was stored but could not be attached to the event. Please try again." };
+  }
+
+  if (previousPath && previousPath !== storagePath) {
+    await supabase.from("media_assets").update({ status: "archived" }).eq("storage_path", previousPath);
+    await supabase.storage.from("church-media").remove([previousPath]);
+  }
 
   revalidatePath(`/admin/events/${eventId}/edit`);
   revalidatePath("/admin/events");
