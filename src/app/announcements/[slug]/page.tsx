@@ -14,7 +14,7 @@ async function loadAnnouncement(slug: string) {
   const supabase = await createClient();
   const now = new Date().toISOString();
   const { data } = await supabase.from("announcements")
-    .select("title,slug,body,announcement_type,starts_at,ends_at,status,published_at")
+    .select("title,slug,body,announcement_type,starts_at,ends_at,status,published_at,image_path")
     .eq("slug", slug)
     .in("status", ["published", "archived"])
     .not("published_at", "is", null)
@@ -35,6 +35,7 @@ export default async function AnnouncementPage({ params }: Props) {
   const { slug } = await params;
   const { item } = await loadAnnouncement(slug);
   if (!item) notFound();
+  const image = item.image_path ? await createClient().then((client) => client.storage.from("church-media").createSignedUrl(item.image_path!, 3600)) : { data: null };
   return <main>
     <section className="bg-[#1A1917] pb-16 pt-36 sm:pb-20 sm:pt-44">
       <div className="container-content">
@@ -45,6 +46,7 @@ export default async function AnnouncementPage({ params }: Props) {
     </section>
     <section className="section-padding bg-[#FAF9F6]">
       <div className="container-content max-w-3xl">
+        {image.data?.signedUrl ? <div className="mb-10 max-w-2xl overflow-hidden bg-[#E8E7E1]"><img src={image.data.signedUrl} alt={"Artwork for " + item.title} className="h-auto w-full object-contain" /></div> : null}
         <div className="whitespace-pre-line text-base leading-8 text-[#44433F]">{item.body}</div>
         {item.ends_at ? <p className="mt-10 border-t border-[#D1D0CA] pt-5 text-xs text-[#8C8B85]">This notice is current until {new Intl.DateTimeFormat("en-UG", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Kampala" }).format(new Date(item.ends_at))}.</p> : null}
         <Link href="/announcements" className="mt-10 inline-flex border-b border-[#CC1120] pb-1 text-sm font-semibold text-[#CC1120]">Back to announcements</Link>
