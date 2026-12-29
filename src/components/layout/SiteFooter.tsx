@@ -28,6 +28,7 @@ const FOOTER_SECTIONS = [
       { label: "Our Leadership", href: "/about/leadership" },
       { label: "Ministries", href: "/ministries" },
       { label: "Events", href: "/events" },
+      { label: "Announcements", href: "/announcements" },
     ],
   },
   {
