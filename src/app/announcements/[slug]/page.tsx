@@ -43,7 +43,8 @@ async function AnnouncementContent({ params }: Props) {
   const { slug } = await params;
   const { supabase, item } = await loadAnnouncement(slug);
   if (!item) notFound();
-  const image = item.image_path ? await supabase.storage.from("church-media").createSignedUrl(item.image_path, 3600) : { data: null };\n  const imageUrl = image.data?.signedUrl ?? (item.slug === PREVIEW_SAMPLE_ANNOUNCEMENT.slug && isPreviewDeployment ? PREVIEW_SAMPLE_ANNOUNCEMENT.image : null);
+  const image = item.image_path ? await supabase.storage.from("church-media").createSignedUrl(item.image_path, 3600) : { data: null };
+  const imageUrl = image.data?.signedUrl ?? (item.slug === PREVIEW_SAMPLE_ANNOUNCEMENT.slug && isPreviewDeployment ? PREVIEW_SAMPLE_ANNOUNCEMENT.image : null);
   return <main>
     <section className="bg-[#1A1917] pb-16 pt-36 sm:pb-20 sm:pt-44">
       <div className="container-content">
