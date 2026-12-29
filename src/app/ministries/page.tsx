@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -56,8 +55,6 @@ async function MinistriesContent() {
                 fill
                 className="object-cover brightness-[1.05]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
-              <p className="absolute bottom-5 left-5 text-xs text-white uppercase tracking-[0.2em]">Children &amp; Families</p>
             </div>
             <div className="lg:col-span-5 space-y-5">
               <p className="eyebrow text-[#CC1120]">For the little ones</p>
@@ -72,9 +69,9 @@ async function MinistriesContent() {
               </p>
               <Link
                 href="/visit#kids"
-                className="inline-flex items-center gap-2 text-[#CC1120] font-semibold text-sm hover:gap-3 transition-all"
+                className="inline-block text-[#CC1120] font-semibold text-sm underline underline-offset-4 decoration-[#CC1120]/50 hover:decoration-[#CC1120] transition-colors"
               >
-                Plan a visit <ArrowUpRight size={16} aria-hidden="true" />
+                Plan a visit
               </Link>
             </div>
           </div>
@@ -91,7 +88,7 @@ async function MinistriesContent() {
                       <h3 className="font-display text-2xl text-[#1A1917]">{ministry.name}</h3>
                       {ministry.summary ? <p className="mt-3 text-sm leading-7 text-[#6B6A65]">{ministry.summary}</p> : null}
                       {ministry.description ? <p className="mt-2 text-sm leading-7 text-[#6B6A65]">{ministry.description}</p> : null}
-                      <Link href="/connect" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#CC1120]">Get in touch <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                      <Link href="/connect" className="mt-4 inline-block text-sm font-semibold text-[#CC1120] underline underline-offset-4 decoration-[#CC1120]/50 hover:decoration-[#CC1120]">Get in touch</Link>
                     </div>
                   </article>
                 ))}
@@ -99,15 +96,6 @@ async function MinistriesContent() {
             </div>
           ) : null}
 
-          <div className="border-t border-[#E3E0D8] mt-16 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <p className="font-display text-2xl text-[#1A1917]">More ways to connect</p>
-              <p className="text-sm text-stone-500 mt-1">Details about other ministry groups will be added as they are confirmed by the church.</p>
-            </div>
-            <Link href="/connect" className="inline-flex items-center gap-2 text-sm font-semibold text-[#CC1120]">
-              Contact the church <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
         </div>
       </section>
     </>
