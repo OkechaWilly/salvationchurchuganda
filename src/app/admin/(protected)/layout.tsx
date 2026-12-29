@@ -5,11 +5,7 @@ import { signOut } from "./actions";
 
 async function StaffGate({ children }: { children: ReactNode }) {
   const supabase = await createClient();
-  const {
-    data: { claims },
-    error: claimsError,
-  } = await supabase.auth.getClaims();
-
+  const { data: claims, error: claimsError } = await supabase.auth.getClaims();
   const userId = claims?.sub;
 
   if (claimsError || !userId) {
