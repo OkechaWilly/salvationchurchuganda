@@ -20,8 +20,7 @@ export default async function AdminDashboardPage() {
         Welcome{profile?.display_name ? ", " + profile.display_name : ""}
       </h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6B6A65]">
-        Your staff access is active. This dashboard will become the working
-        space for church events, homepage promotions, announcements and media.
+        Manage the church website's published information and programmes. Your assigned staff role determines which areas you can edit.
       </p>
 
       <div className="mt-10 grid gap-px border border-[#D1D0CA] bg-[#D1D0CA] sm:grid-cols-2">
@@ -59,6 +58,18 @@ export default async function AdminDashboardPage() {
           <p className="mt-3 text-2xl text-[#1A1917]">Announcements</p>
           <p className="mt-2 text-sm text-[#6B6A65]">Publish church notices, service changes, ministry programmes and visiting ministers.</p>
           <Link href="/admin/announcements" className="mt-5 inline-flex border-b border-[#CC1120] pb-1 text-sm font-semibold text-[#CC1120] transition hover:text-[#A50E1A]">Open announcements manager</Link>
+        </div>
+        <div className="bg-[#FAF9F6] p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CC1120]">Church community</p>
+          <p className="mt-3 text-2xl text-[#1A1917]">Ministries</p>
+          <p className="mt-2 text-sm text-[#6B6A65]">Maintain the ministry areas, descriptions and contact information shown on the public website.</p>
+          <Link href="/admin/ministries" className="mt-5 inline-flex border-b border-[#CC1120] pb-1 text-sm font-semibold text-[#CC1120] transition hover:text-[#A50E1A]">Manage ministries</Link>
+        </div>
+        <div className="bg-[#FAF9F6] p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CC1120]">Church leadership</p>
+          <p className="mt-3 text-2xl text-[#1A1917]">Leadership profiles</p>
+          <p className="mt-2 text-sm text-[#6B6A65]">Manage additional leadership biographies and portraits while preserving the lead pastor profile.</p>
+          <Link href="/admin/leadership" className="mt-5 inline-flex border-b border-[#CC1120] pb-1 text-sm font-semibold text-[#CC1120] transition hover:text-[#A50E1A]">Manage leadership</Link>
         </div>
         <div className="bg-[#FAF9F6] p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CC1120]">Content resources</p>
