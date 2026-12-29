@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Clock, Phone, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { CHURCH_LOCATION, CHURCH_CONTACT, WEEKLY_GATHERINGS, MONTHLY_GATHERINGS } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -75,8 +75,7 @@ export default function VisitPage() {
                 <h2 id="location-heading" className="font-display text-3xl sm:text-4xl text-[#1A1917] mb-4">
                   Location &amp; Directions
                 </h2>
-                <div className="flex items-start gap-4 text-stone-700 bg-[#FAF9F6] p-6 border border-stone-200">
-                  <MapPin size={22} className="text-[#CC1120] mt-0.5 flex-shrink-0" aria-hidden="true" />
+                <div className="text-stone-700 border-y border-[#E8E7E1] py-6">
                   <div className="space-y-1">
                     <p className="font-bold text-base text-[#1A1917]">{CHURCH_LOCATION.address}</p>
                     <p className="text-sm text-stone-500">{CHURCH_LOCATION.city}</p>
@@ -86,15 +85,14 @@ export default function VisitPage() {
                       rel="noopener noreferrer"
                       className="text-xs font-bold uppercase tracking-wider text-[#CC1120] hover:underline pt-2 inline-block"
                     >
-                      Open in Google Maps →
+                      Get directions
                     </a>
                   </div>
                 </div>
               </div>
 
               <div id="service-times" className="space-y-3">
-                <div className="flex items-start gap-4 bg-[#FAF9F6] p-6 border border-stone-200">
-                  <Clock size={22} className="text-[#CC1120] mt-0.5 flex-shrink-0" aria-hidden="true" />
+                <div className="border-b border-[#E8E7E1] pb-6">
                   <div className="space-y-2">
                     <h3 className="font-bold text-base text-[#1A1917]">
                       Sunday Services Schedule
@@ -105,9 +103,8 @@ export default function VisitPage() {
                     <div className="flex flex-wrap items-center gap-3 pt-1">
                       <a
                         href={`tel:${CHURCH_CONTACT.phoneTel}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#CC1120] hover:underline"
+                        className="inline-block text-xs font-bold uppercase tracking-wider text-[#CC1120] hover:underline"
                       >
-                        <Phone size={13} aria-hidden="true" />
                         {CHURCH_CONTACT.phone}
                       </a>
                       {CHURCH_CONTACT.alternatePhone && (
@@ -165,10 +162,7 @@ export default function VisitPage() {
                   fill
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-5 text-white">
-                  <span className="text-[10px] uppercase tracking-widest text-white/80 font-bold">Worship with us</span>
-                  <p className="font-display text-xl font-semibold">Namulanda, Entebbe Road</p>
-                </div>
+                 
               </div>
             </div>
           </div>
@@ -189,10 +183,7 @@ export default function VisitPage() {
                 fill
                 className="object-cover object-top brightness-[1.06]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
-              <span className="absolute bottom-5 left-5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
-                Children &amp; Families
-              </span>
+               
             </div>
 
             <div className="lg:col-span-6 space-y-5">
@@ -208,9 +199,9 @@ export default function VisitPage() {
               </p>
               <Link
                 href="/connect"
-                className="inline-flex items-center gap-2 bg-[#CC1120] hover:bg-[#A50E1A] text-white font-semibold px-6 py-3.5 transition-colors text-xs uppercase tracking-wider"
+                className="inline-flex items-center bg-[#CC1120] hover:bg-[#A50E1A] text-white font-semibold px-6 py-3.5 transition-colors text-xs uppercase tracking-wider"
               >
-                Ask about Sunday School <span aria-hidden="true">→</span>
+                Ask about Sunday School
               </Link>
             </div>
           </div>
@@ -237,7 +228,7 @@ export default function VisitPage() {
                   key={i}
                   className="group bg-[#FAF9F6] border border-stone-200 overflow-hidden"
                 >
-                  <summary className="flex items-center justify-between gap-4 px-6 py-4.5 cursor-pointer list-none font-sans font-bold text-sm text-[#1A1917] hover:text-[#CC1120] transition-colors select-none">
+                  <summary className="flex items-center justify-between gap-4 py-4.5 cursor-pointer list-none font-sans font-bold text-sm text-[#1A1917] hover:text-[#CC1120] transition-colors select-none">
                     {item.q}
                     <ChevronDown
                       size={16}
@@ -245,7 +236,7 @@ export default function VisitPage() {
                       aria-hidden="true"
                     />
                   </summary>
-                  <div className="px-6 pb-5 text-sm text-stone-600 leading-relaxed border-t border-stone-200/60 pt-4">
+                  <div className="pb-5 text-sm text-stone-600 leading-relaxed border-t border-stone-200/60 pt-4">
                     {item.a}
                   </div>
                 </details>
@@ -266,9 +257,9 @@ export default function VisitPage() {
           <div className="pt-2">
             <Link
               href="/connect"
-              className="inline-flex items-center gap-2 bg-[#CC1120] hover:bg-[#A50E1A] text-white font-bold uppercase tracking-wider px-7 py-3.5 transition-all text-xs"
+              className="inline-flex items-center bg-[#CC1120] hover:bg-[#A50E1A] text-white font-bold uppercase tracking-wider px-7 py-3.5 transition-colors text-xs"
             >
-              Get in Touch with Our Team →
+              Get in Touch with Our Team
             </Link>
           </div>
         </div>
