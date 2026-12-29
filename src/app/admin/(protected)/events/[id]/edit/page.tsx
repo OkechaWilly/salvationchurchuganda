@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { EventForm } from "../../EventForm";
@@ -17,6 +17,16 @@ export default async function EditEventPage({ params, searchParams }: Props) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
   const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const { data: profile } = await supabase
+    .from("staff_profiles")
+    .select("role, is_active")
+    .eq("id", claims?.claims.sub ?? "")
+    .maybeSingle();
+  if (!profile?.is_active || (profile.role !== "admin" && profile.role !== "editor")) {
+    redirect("/admin/events");
+  }
+
   const [{ data: event }, query] = await Promise.all([
     supabase.from("events").select("*").eq("id", id).maybeSingle(),
     searchParams,
