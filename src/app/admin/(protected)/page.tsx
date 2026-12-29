@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
 
 export default async function AdminDashboardPage() {
   await connection();
@@ -37,13 +38,15 @@ export default async function AdminDashboardPage() {
         </div>
         <div className="bg-[#FAF9F6] p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CC1120]">
-            Next module
+            Content management
           </p>
           <p className="mt-3 text-2xl text-[#1A1917]">Events & campaigns</p>
           <p className="mt-2 text-sm text-[#6B6A65]">
-            Event publishing and homepage promotion controls will be added
-            after the authentication foundation is tested.
+            Create and manage church events, special programmes and campaigns.
           </p>
+          <Link href="/admin/events" className="mt-5 inline-flex border-b border-[#CC1120] pb-1 text-sm font-semibold text-[#CC1120] transition hover:text-[#A50E1A]">
+            Open event manager
+          </Link>
         </div>
       </div>
     </section>
