@@ -21,7 +21,7 @@ async function loadEvent(slug: string) {
     .from("events")
     .select("id, title, slug, summary, description, event_type, starts_at, ends_at, venue, poster_path, banner_path, registration_url, contact_name, contact_phone, status, published_at")
     .eq("slug", slug)
-    .eq("status", "published")
+    .in("status", ["published", "archived"])
     .not("published_at", "is", null)
     .lte("published_at", new Date().toISOString())
     .maybeSingle();
