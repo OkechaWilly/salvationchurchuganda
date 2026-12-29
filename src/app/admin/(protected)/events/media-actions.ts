@@ -20,7 +20,33 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
   if (kind !== "poster" && kind !== "banner") {
     return { success: false, message: "Invalid image type." };
   }
-  if (!storagePath.startsWith(`events/${eventId}/`) || storagePath.length > 500) {
+  const expectedPath = new RegExp(
+    `^events/${eventId}/${kind}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp)"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+type MediaResult = { success: true } | { success: false; message: string };
+
+export async function registerEventMedia(formData: FormData): Promise<MediaResult> {
+  const eventId = String(formData.get("event_id") ?? "");
+  const kind = String(formData.get("kind") ?? "");
+  const storagePath = String(formData.get("storage_path") ?? "");
+  const mimeType = String(formData.get("mime_type") ?? "");
+  const fileSize = Number(formData.get("file_size_bytes") ?? 0);
+  const title = String(formData.get("title") ?? "").trim().slice(0, 120);
+  const altText = String(formData.get("alt_text") ?? "").trim().slice(0, 240);
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(eventId)) {
+    return { success: false, message: "Invalid event. Refresh and try again." };
+  }
+  if (kind !== "poster" && kind !== "banner") {
+    return { success: false, message: "Invalid image type." };
+  }
+,
+    "i",
+  );
+  if (!expectedPath.test(storagePath)) {
     return { success: false, message: "Invalid storage location." };
   }
   if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType) || !Number.isInteger(fileSize) || fileSize < 1 || fileSize > 5 * 1024 * 1024) {
