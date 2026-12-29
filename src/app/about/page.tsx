@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -67,13 +66,6 @@ export default function AboutPage() {
               </h2>
             </div>
             <div className="lg:col-span-8">
-              {/* Large decorative open-quote */}
-              <p
-                aria-hidden="true"
-                className="font-display text-[8rem] leading-none text-[#CC1120]/15 select-none -mb-6"
-              >
-                &ldquo;
-              </p>
               <blockquote className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#1A1917] leading-[1.15]">
                 We exist to be a community where anyone can experience the
                 grace, truth, and transforming presence of Jesus.
@@ -130,9 +122,6 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
             {VALUES.map((value) => (
               <article key={value.number} className="border-t-2 border-[#CC1120]/30 pt-6">
-                <p className="text-xs tracking-[0.2em] text-[#CC1120] font-bold uppercase mb-5">
-                  {value.number}
-                </p>
                 <h3 className="font-display text-2xl sm:text-3xl text-[#1A1917]">
                   {value.title}
                 </h3>
@@ -191,15 +180,15 @@ export default function AboutPage() {
               <div className="flex flex-wrap items-center gap-4 mt-8">
                 <Link
                   href="/about/leadership"
-                  className="inline-flex items-center gap-2 bg-[#1A1917] text-white hover:bg-[#CC1120] px-6 py-3.5 text-sm font-semibold transition-colors"
+                  className="inline-flex items-center bg-[#1A1917] text-white hover:bg-[#CC1120] px-6 py-3.5 text-sm font-semibold transition-colors"
                 >
-                  About our leadership <ArrowUpRight size={15} aria-hidden="true" />
+                  About our leadership
                 </Link>
                 <Link
                   href="/connect"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#CC1120] hover:gap-3 transition-all"
+                  className="text-sm font-semibold text-[#CC1120] underline underline-offset-4 decoration-[#CC1120]/50 hover:decoration-[#CC1120] transition-colors"
                 >
-                  Connect with us <ArrowUpRight size={15} aria-hidden="true" />
+                  Connect with us
                 </Link>
               </div>
             </div>
@@ -218,9 +207,9 @@ export default function AboutPage() {
           </div>
           <Link
             href="/visit"
-            className="inline-flex items-center gap-2 bg-white text-[#1A1917] px-6 py-4 text-sm font-semibold hover:bg-[#F2F1EB] transition-colors shrink-0"
+            className="inline-flex items-center bg-white text-[#1A1917] px-6 py-4 text-sm font-semibold hover:bg-[#F2F1EB] transition-colors shrink-0"
           >
-            Plan your visit <ArrowUpRight size={15} aria-hidden="true" />
+            Plan your visit
           </Link>
         </div>
       </section>
