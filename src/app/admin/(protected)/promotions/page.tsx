@@ -26,8 +26,7 @@ export default async function HomepagePromotionPage({ searchParams }: { searchPa
     supabase.from("homepage_promotions").select("id, event_id, announcement_id, starts_at, ends_at, is_enabled, created_at").order("is_enabled", { ascending: false }).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
-  const selected = promotion?.event_id ?? "";
-  const selectedAnnouncement = promotion?.announcement_id ?? "";
+  const selected = promotion?.event_id ? "event:" + promotion.event_id : promotion?.announcement_id ? "announcement:" + promotion.announcement_id : "";
   const now = new Date();
   const activeNow = Boolean(promotion?.is_enabled && new Date(promotion.starts_at) <= now && (!promotion.ends_at || new Date(promotion.ends_at) > now));
   const startDefault = localInput(promotion?.starts_at) || localInput(now.toISOString());
@@ -48,17 +47,13 @@ export default async function HomepagePromotionPage({ searchParams }: { searchPa
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <form action={saveHomepagePromotion} className="border border-[#D1D0CA] bg-white p-6 sm:p-8">
-          <label htmlFor="event_id" className="block text-xs font-bold uppercase tracking-[0.12em] text-[#6B6A65]">Featured event or campaign</label>
-          <select id="event_id" name="event_id" defaultValue={selected} className="mt-3 w-full border border-[#D1D0CA] bg-[#FAF9F6] px-4 py-3 text-sm text-[#1A1917]">
+          <label htmlFor="content_ref" className="block text-xs font-bold uppercase tracking-[0.12em] text-[#6B6A65]">Featured homepage content</label>
+          <select id="content_ref" name="content_ref" defaultValue={selected} className="mt-3 w-full border border-[#D1D0CA] bg-[#FAF9F6] px-4 py-3 text-sm text-[#1A1917]">
             <option value="">No homepage promotion</option>
-            {(events ?? []).map((event) => <option key={event.id} value={event.id}>{event.event_type === "campaign" ? "Campaign · " : "Event · "}{event.title}</option>)}
+            {(events ?? []).map((event) => <option key={event.id} value={"event:" + event.id}>{event.event_type === "campaign" ? "Campaign · " : "Event · "}{event.title}</option>)}
+            {(announcements ?? []).map((item) => <option key={item.id} value={"announcement:" + item.id}>Announcement · {item.title}</option>)}
           </select>
-          <label htmlFor="announcement_id" className="mt-7 block text-xs font-bold uppercase tracking-[0.12em] text-[#6B6A65]">Or feature an announcement</label>
-          <select id="announcement_id" name="announcement_id" defaultValue={selectedAnnouncement} className="mt-3 w-full border border-[#D1D0CA] bg-[#FAF9F6] px-4 py-3 text-sm text-[#1A1917]">
-            <option value="">No announcement selected</option>
-            {(announcements ?? []).map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-          </select>
-          <p className="mt-2 text-xs leading-5 text-[#8C8B85]">Choose one item only. Published content and its uploaded artwork will be used automatically.</p>
+          <p className="mt-2 text-xs leading-5 text-[#8C8B85]">Choose one published event, campaign or announcement. Its artwork and public page will be used automatically.</p>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
             <div>
