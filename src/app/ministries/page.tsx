@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { connection } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Ministries",
@@ -9,7 +11,19 @@ export const metadata: Metadata = {
     "Discover ways to connect at Salvation Church Uganda, including Sunday School for little children.",
 };
 
-export default function MinistriesPage() {
+export default async function MinistriesPage() {
+  await connection();
+  const supabase = await createClient();
+  const { data: ministryRows } = await supabase.from("ministries").select("id,name,slug,summary,description,image_path,sort_order").eq("status", "published").not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+  const additionalMinistries = await Promise.all((ministryRows ?? []).filter((item) => item.slug !== "sunday-school").map(async (item) => {
+    let imageUrl: string | null = null;
+    if (item.image_path) {
+      const { data } = await supabase.storage.from("church-media").createSignedUrl(item.image_path, 3600);
+      imageUrl = data?.signedUrl ?? null;
+    }
+    return { ...item, imageUrl };
+  }));
+
   return (
     <>
       <section className="relative isolate min-h-[48svh] md:min-h-[54svh] flex items-end overflow-hidden bg-[#1A1917] text-white">
@@ -63,6 +77,26 @@ export default function MinistriesPage() {
               </Link>
             </div>
           </div>
+
+          {additionalMinistries.length > 0 ? (
+            <div className="mt-20 border-t border-[#E3E0D8] pt-12">
+              <p className="eyebrow text-[#CC1120]">Life together</p>
+              <h2 className="mt-3 font-display text-3xl sm:text-4xl text-[#1A1917]">More ways to belong.</h2>
+              <div className="mt-8 grid gap-8 md:grid-cols-2">
+                {additionalMinistries.map((ministry) => (
+                  <article key={ministry.id} className="grid gap-5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:items-center">
+                    {ministry.imageUrl ? <div className="relative aspect-[4/3] overflow-hidden bg-[#E8E7E1]"><Image src={ministry.imageUrl} alt={ministry.name} fill unoptimized sizes="(max-width: 640px) 100vw, 40vw" className="object-cover" /></div> : null}
+                    <div>
+                      <h3 className="font-display text-2xl text-[#1A1917]">{ministry.name}</h3>
+                      {ministry.summary ? <p className="mt-3 text-sm leading-7 text-[#6B6A65]">{ministry.summary}</p> : null}
+                      {ministry.description ? <p className="mt-2 text-sm leading-7 text-[#6B6A65]">{ministry.description}</p> : null}
+                      <Link href="/connect" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#CC1120]">Get in touch <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           <div className="border-t border-[#E3E0D8] mt-16 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
