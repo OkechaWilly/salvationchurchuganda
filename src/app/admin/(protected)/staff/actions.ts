@@ -58,13 +58,18 @@ export async function updateStaffAccess(formData: FormData) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !["admin", "editor", "viewer"].includes(role) || !["true", "false"].includes(active)) redirect("/admin/staff?error=details");
   const { url, key, userId } = await requireAdmin();
   if (id === userId && (role !== "admin" || active !== "true")) redirect("/admin/staff?error=self");
-  const response = await fetch(`${url}/rest/v1/staff_profiles?id=eq.${id}`, {
-    method: "PATCH",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ role, is_active: active === "true" }),
+  const response = await fetch(`${url}/rest/v1/rpc/admin_update_staff_access`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_actor_id: userId, p_target_id: id, p_role: role, p_is_active: active === "true" }),
     cache: "no-store",
   });
-  if (!response.ok) redirect("/admin/staff?error=save");
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    if (body.includes("last active administrator")) redirect("/admin/staff?error=last-admin");
+    if (body.includes("Administrators cannot remove their own access")) redirect("/admin/staff?error=self");
+    redirect("/admin/staff?error=save");
+  }
   revalidatePath("/admin/staff");
   redirect("/admin/staff?result=updated");
 }
