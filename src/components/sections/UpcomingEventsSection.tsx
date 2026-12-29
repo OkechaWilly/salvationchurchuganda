@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isPreviewDeployment, PREVIEW_SAMPLE_EVENT } from "@/lib/preview-samples";
 
 export async function UpcomingEventsSection() {
   await connection();
@@ -24,7 +25,7 @@ export async function UpcomingEventsSection() {
 
   const featured = upcoming[0];
   const path = featured?.banner_path ?? featured?.poster_path;
-  const image = path ? await supabase.storage.from("church-media").createSignedUrl(path, 3600) : { data: null };
+  const image = path ? await supabase.storage.from("church-media").createSignedUrl(path, 3600) : { data: null };\n  const imageUrl = image.data?.signedUrl ?? (featured?.slug === PREVIEW_SAMPLE_EVENT.slug && isPreviewDeployment ? PREVIEW_SAMPLE_EVENT.image : null);
 
   return (
     <>
