@@ -32,69 +32,31 @@ async function getEditor() {
 }
 
 export async function saveHomepagePromotion(formData: FormData) {
-  const { supabase, userId } = await getEditor();
-  const eventId = field(formData, "event_id", 36);
+  const { supabase } = await getEditor();
+  const eventId = field(formData, "event_id", 36) || null;
   const startsRaw = field(formData, "starts_at", 16);
   const endsRaw = field(formData, "ends_at", 16);
   const startsAt = startsRaw ? kampalaDate(startsRaw) : new Date().toISOString();
   const endsAt = endsRaw ? kampalaDate(endsRaw) : null;
   const enabled = field(formData, "is_enabled", 5) === "true";
 
-  if (eventId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(eventId)) {
-    redirect("/admin/promotions?error=event");
-  }
   if (!startsAt || (endsRaw && !endsAt) || (endsAt && new Date(endsAt) <= new Date(startsAt))) {
     redirect("/admin/promotions?error=dates");
   }
+  if (!eventId && enabled) redirect("/admin/promotions?error=event");
 
-  if (eventId) {
-    const { data: event } = await supabase
-      .from("events")
-      .select("id, status")
-      .eq("id", eventId)
-      .maybeSingle();
-    if (!event || event.status !== "published") redirect("/admin/promotions?error=unpublished");
-  }
+  const { error } = await supabase.rpc("set_homepage_event_promotion", {
+    p_event_id: eventId,
+    p_starts_at: startsAt,
+    p_ends_at: endsAt,
+    p_is_enabled: enabled,
+  });
 
-  const { data: current, error: readError } = await supabase
-    .from("homepage_promotions")
-    .select("id")
-    .eq("is_enabled", true)
-    .maybeSingle();
-  if (readError) redirect("/admin/promotions?error=save");
-
-  if (!eventId) {
-    if (current) {
-      const { error } = await supabase
-        .from("homepage_promotions")
-        .update({ is_enabled: false, updated_at: new Date().toISOString() })
-        .eq("id", current.id);
-      if (error) redirect("/admin/promotions?error=save");
-    }
-  } else if (current) {
-    const { error } = await supabase
-      .from("homepage_promotions")
-      .update({
-        event_id: eventId,
-        announcement_id: null,
-        starts_at: startsAt,
-        ends_at: endsAt,
-        is_enabled: enabled,
-        created_by: userId,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", current.id);
-    if (error) redirect("/admin/promotions?error=save");
-  } else {
-    const { error } = await supabase.from("homepage_promotions").insert({
-      event_id: eventId,
-      announcement_id: null,
-      starts_at: startsAt,
-      ends_at: endsAt,
-      is_enabled: enabled,
-      created_by: userId,
-    });
-    if (error) redirect("/admin/promotions?error=save");
+  if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("published")) redirect("/admin/promotions?error=unpublished");
+    if (message.includes("permission")) redirect("/admin/promotions?error=permission");
+    redirect("/admin/promotions?error=save");
   }
 
   revalidatePath("/");
