@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isPreviewDeployment, PREVIEW_SAMPLE_EVENT } from "@/lib/preview-samples";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,7 +27,15 @@ async function loadEvent(slug: string) {
     .not("published_at", "is", null)
     .lte("published_at", new Date().toISOString())
     .maybeSingle();
-  return { supabase, event: data };
+  const sample = isPreviewDeployment && slug === PREVIEW_SAMPLE_EVENT.slug ? {
+    id: "preview-sample-event", title: PREVIEW_SAMPLE_EVENT.title, slug: PREVIEW_SAMPLE_EVENT.slug,
+    summary: PREVIEW_SAMPLE_EVENT.summary, description: PREVIEW_SAMPLE_EVENT.description,
+    event_type: PREVIEW_SAMPLE_EVENT.event_type, starts_at: PREVIEW_SAMPLE_EVENT.starts_at,
+    ends_at: PREVIEW_SAMPLE_EVENT.ends_at, venue: PREVIEW_SAMPLE_EVENT.venue,
+    poster_path: null, banner_path: null, registration_url: null, contact_name: null,
+    contact_phone: null, status: "published", published_at: new Date().toISOString(),
+  } : null;
+  return { supabase, event: data ?? sample };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -45,29 +54,29 @@ async function PublicEventContent({ params }: Props) {
   const { supabase, event } = await loadEvent(slug);
   if (!event) notFound();
 
-  const heroPath = event.banner_path ?? event.poster_path;
+  const isSample = event.slug === PREVIEW_SAMPLE_EVENT.slug && isPreviewDeployment;\n  const heroPath = event.banner_path ?? event.poster_path;
   const heroImage = heroPath
     ? await supabase.storage.from("church-media").createSignedUrl(heroPath, 3600)
     : { data: null };
   const posterImage = event.poster_path && event.poster_path !== heroPath
     ? await supabase.storage.from("church-media").createSignedUrl(event.poster_path, 3600)
     : { data: null };
-  const phoneDigits = (event.contact_phone ?? "").replace(/[^0-9]/g, "");
+  const heroImageUrl = heroImage.data?.signedUrl ?? (isSample ? PREVIEW_SAMPLE_EVENT.image : null);\n  const phoneDigits = (event.contact_phone ?? "").replace(/[^0-9]/g, "");
   const whatsappUrl = phoneDigits ? "https://wa.me/" + phoneDigits : null;
 
   return (
     <>
       <section className="relative isolate overflow-hidden bg-[#1A1917] pt-32 pb-16 sm:pt-40 sm:pb-20">
-        {heroImage.data?.signedUrl ? (
+        {heroImageUrl ? (
           <div className="absolute inset-0 -z-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroImage.data.signedUrl} alt="" className="h-full w-full object-cover opacity-35" />
+            <img src={heroImageUrl} alt="" className="h-full w-full object-cover opacity-35" />
           </div>
         ) : null}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1A1917]/95 via-[#1A1917]/80 to-[#1A1917]/50" />
         <div className="container-content">
           <Link href="/events" className="text-xs font-semibold uppercase tracking-[0.14em] text-white/55 transition hover:text-white">← All gatherings</Link>
-          <p className="eyebrow mt-10 text-[#E05A64]">{event.event_type === "campaign" ? "Church campaign" : "Special gathering"}</p>
+          <p className="eyebrow mt-10 text-[#E05A64]">{isSample ? "Preview test · Not a real event" : event.event_type === "campaign" ? "Church campaign" : "Special gathering"}</p>
           <h1 className="mt-4 max-w-4xl text-5xl leading-[0.98] text-[#FAF9F6] sm:text-6xl md:text-7xl">{event.title}</h1>
           {event.summary ? <p className="mt-6 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">{event.summary}</p> : null}
         </div>
@@ -76,10 +85,10 @@ async function PublicEventContent({ params }: Props) {
       <section className="section-padding bg-[#FAF9F6]">
         <div className="container-content grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div>
-            {posterImage.data?.signedUrl ? (
+            {posterImage.data?.signedUrl || isSample ? (
               <div className="mb-10 max-w-xl overflow-hidden bg-[#E8E7E1]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={posterImage.data.signedUrl} alt={"Poster for " + event.title} className="h-auto w-full object-contain" />
+                <img src={posterImage.data?.signedUrl ?? PREVIEW_SAMPLE_EVENT.image} alt={"Poster for " + event.title} className="h-auto w-full object-contain" />
               </div>
             ) : null}
             <p className="eyebrow">About this {event.event_type === "campaign" ? "campaign" : "gathering"}</p>
