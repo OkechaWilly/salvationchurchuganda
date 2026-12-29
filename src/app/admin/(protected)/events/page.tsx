@@ -23,9 +23,10 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const params = await searchParams;
   const supabase = await createClient();
 
-  const [{ data: claims }, { data: profile }, { data: events, error }] = await Promise.all([
-    supabase.auth.getClaims(),
-    supabase.from("staff_profiles").select("role").eq("id", (await supabase.auth.getClaims()).data?.claims.sub ?? "").maybeSingle(),
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims.sub ?? "";
+  const [{ data: profile }, { data: events, error }] = await Promise.all([
+    supabase.from("staff_profiles").select("role").eq("id", userId).maybeSingle(),
     supabase.from("events").select("id, title, slug, event_type, starts_at, ends_at, venue, status, created_at").order("created_at", { ascending: false }),
   ]);
 
