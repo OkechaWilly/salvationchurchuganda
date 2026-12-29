@@ -21,11 +21,7 @@ export async function signIn(formData: FormData) {
     redirect("/admin/login?error=credentials");
   }
 
-  const {
-    data: { claims },
-    error: claimsError,
-  } = await supabase.auth.getClaims();
-
+  const { data: claims, error: claimsError } = await supabase.auth.getClaims();
   const userId = claims?.sub;
 
   if (claimsError || !userId) {
