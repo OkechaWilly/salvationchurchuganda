@@ -17,7 +17,7 @@ export async function HomepagePromotionStrip() {
     .lte("events.published_at", now)
     .maybeSingle();
 
-  const event = promotion?.events;
+  const event = promotion?.events?.[0];
   if (!event) return null;
 
   const imagePath = event.banner_path ?? event.poster_path;
