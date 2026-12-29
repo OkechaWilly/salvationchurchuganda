@@ -1,10 +1,25 @@
 import Link from "next/link";
 import { EventForm } from "../EventForm";
 import { createEvent } from "../actions";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 type Props = { searchParams: Promise<{ error?: string }> };
 
 export default async function NewEventPage({ searchParams }: Props) {
+  await connection();
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const { data: profile } = await supabase
+    .from("staff_profiles")
+    .select("role, is_active")
+    .eq("id", claims?.claims.sub ?? "")
+    .maybeSingle();
+  if (!profile?.is_active || (profile.role !== "admin" && profile.role !== "editor")) {
+    redirect("/admin/events");
+  }
+
   const params = await searchParams;
   const error = params.error === "slug"
     ? "That page address is already in use. Choose a different one."
