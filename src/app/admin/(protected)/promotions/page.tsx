@@ -22,7 +22,7 @@ export default async function HomepagePromotionPage({ searchParams }: { searchPa
 
   const [{ data: events }, { data: promotion }] = await Promise.all([
     supabase.from("events").select("id, title, event_type, starts_at, status").eq("status", "published").order("starts_at", { ascending: true }),
-    supabase.from("homepage_promotions").select("id, event_id, starts_at, ends_at, is_enabled, created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("homepage_promotions").select("id, event_id, starts_at, ends_at, is_enabled, created_at").order("is_enabled", { ascending: false }).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   const selected = promotion?.event_id ?? "";
