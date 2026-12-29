@@ -94,8 +94,19 @@ export async function archiveAnnouncement(formData: FormData) {
   const id = field(formData, "id", 36);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) redirect("/admin/announcements?error=invalid");
   const { supabase, userId } = await getWriter();
+  const { data: announcement, error: readError } = await supabase
+    .from("announcements")
+    .select("image_path")
+    .eq("id", id)
+    .maybeSingle();
+  if (readError || !announcement) redirect("/admin/announcements?error=missing");
+
   const { error } = await supabase.from("announcements").update({ status: "archived", updated_by: userId }).eq("id", id);
   if (error) redirect("/admin/announcements?error=save");
+
+  if (announcement.image_path) {
+    await supabase.from("media_assets").update({ status: "archived" }).eq("storage_path", announcement.image_path);
+  }
   revalidatePath("/admin/announcements");
   revalidatePath("/announcements");
   redirect("/admin/announcements?archived=1");
