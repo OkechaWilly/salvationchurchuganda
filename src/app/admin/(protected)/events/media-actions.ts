@@ -20,33 +20,10 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
   if (kind !== "poster" && kind !== "banner") {
     return { success: false, message: "Invalid image type." };
   }
-  const expectedPath = new RegExp(
-    `^events/${eventId}/${kind}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp)"use server";
 
-import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-
-type MediaResult = { success: true } | { success: false; message: string };
-
-export async function registerEventMedia(formData: FormData): Promise<MediaResult> {
-  const eventId = String(formData.get("event_id") ?? "");
-  const kind = String(formData.get("kind") ?? "");
-  const storagePath = String(formData.get("storage_path") ?? "");
-  const mimeType = String(formData.get("mime_type") ?? "");
-  const fileSize = Number(formData.get("file_size_bytes") ?? 0);
-  const title = String(formData.get("title") ?? "").trim().slice(0, 120);
-  const altText = String(formData.get("alt_text") ?? "").trim().slice(0, 240);
-
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(eventId)) {
-    return { success: false, message: "Invalid event. Refresh and try again." };
-  }
-  if (kind !== "poster" && kind !== "banner") {
-    return { success: false, message: "Invalid image type." };
-  }
-,
-    "i",
-  );
-  if (!expectedPath.test(storagePath)) {
+  const expectedPrefix = \`events/\${eventId}/\${kind}-\`;
+  const fileName = storagePath.startsWith(expectedPrefix) ? storagePath.slice(expectedPrefix.length) : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/i.test(fileName)) {
     return { success: false, message: "Invalid storage location." };
   }
   if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType) || !Number.isInteger(fileSize) || fileSize < 1 || fileSize > 5 * 1024 * 1024) {
@@ -78,10 +55,9 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
 
   const { data: storedFiles, error: storedFileError } = await supabase.storage
     .from("church-media")
-    .list(`events/${eventId}`, { search: storagePath.split("/").pop(), limit: 10 });
+    .list(\`events/\${eventId}\`, { search: fileName, limit: 10 });
 
-  const requestedFileName = storagePath.split("/").pop();
-  const fileExists = !storedFileError && storedFiles?.some((file) => file.name === requestedFileName);
+  const fileExists = !storedFileError && storedFiles?.some((file) => file.name === fileName);
   if (!fileExists) return { success: false, message: "The uploaded file could not be verified in church media." };
 
   const { error: mediaError } = await supabase.from("media_assets").insert({
@@ -114,7 +90,7 @@ export async function registerEventMedia(formData: FormData): Promise<MediaResul
     await supabase.storage.from("church-media").remove([previousPath]);
   }
 
-  revalidatePath(`/admin/events/${eventId}/edit`);
+  revalidatePath(\`/admin/events/\${eventId}/edit\`);
   revalidatePath("/admin/events");
   revalidatePath("/events");
   return { success: true };
