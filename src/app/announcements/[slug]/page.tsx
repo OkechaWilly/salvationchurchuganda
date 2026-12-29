@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { Suspense } from "react";
 
 type Props = { params: Promise<{ slug: string }> };
 const labels: Record<string, string> = {
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return item ? { title: item.title, description: item.body.slice(0, 155) } : { title: "Announcement not found" };
 }
 
-export default async function AnnouncementPage({ params }: Props) {
+async function AnnouncementContent({ params }: Props) {
   await connection();
   const { slug } = await params;
   const { supabase, item } = await loadAnnouncement(slug);
@@ -53,4 +54,8 @@ export default async function AnnouncementPage({ params }: Props) {
       </div>
     </section>
   </main>;
+}
+
+export default function AnnouncementPage(props: Props) {
+  return <Suspense fallback={<div className="min-h-[65vh] bg-[#FAF9F6]" aria-hidden="true" />}><AnnouncementContent {...props} /></Suspense>;
 }
