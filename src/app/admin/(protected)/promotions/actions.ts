@@ -33,8 +33,11 @@ async function getEditor() {
 
 export async function saveHomepagePromotion(formData: FormData) {
   const { supabase } = await getEditor();
-  const eventId = field(formData, "event_id", 36) || null;
-  const announcementId = field(formData, "announcement_id", 36) || null;
+  const contentRef = field(formData, "content_ref", 100);
+  const [contentType, contentId] = contentRef ? contentRef.split(":") : ["", ""];
+  const eventId = contentType === "event" ? contentId : null;
+  const announcementId = contentType === "announcement" ? contentId : null;
+  if (contentRef && (!["event", "announcement"].includes(contentType) || !/^[0-9a-f-]{36}$/i.test(contentId))) redirect("/admin/promotions?error=content");
   const startsRaw = field(formData, "starts_at", 16);
   const endsRaw = field(formData, "ends_at", 16);
   const startsAt = startsRaw ? kampalaDate(startsRaw) : new Date().toISOString();
@@ -44,8 +47,6 @@ export async function saveHomepagePromotion(formData: FormData) {
   if (!startsAt || (endsRaw && !endsAt) || (endsAt && new Date(endsAt) <= new Date(startsAt))) {
     redirect("/admin/promotions?error=dates");
   }
-
-  if (eventId && announcementId) redirect("/admin/promotions?error=content");
 
   const { error } = await supabase.rpc("set_homepage_promotion", {
     p_event_id: eventId,
