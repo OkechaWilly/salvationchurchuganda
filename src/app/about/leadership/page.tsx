@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Phone } from "lucide-react";
 import { CHURCH_CONTACT } from "@/lib/constants";
+import { connection } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Our Leadership",
@@ -10,7 +12,19 @@ export const metadata: Metadata = {
     "Meet the leadership of Salvation Church Uganda in Namulanda.",
 };
 
-export default function LeadershipPage() {
+export default async function LeadershipPage() {
+  await connection();
+  const supabase = await createClient();
+  const { data: profileRows } = await supabase.from("leadership_profiles").select("id,full_name,slug,role_title,biography,portrait_path,sort_order").eq("status", "published").not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+  const additionalProfiles = await Promise.all((profileRows ?? []).filter((profile) => !profile.full_name.toLowerCase().includes("nijel rawlins")).map(async (profile) => {
+    let portraitUrl: string | null = null;
+    if (profile.portrait_path) {
+      const { data } = await supabase.storage.from("church-media").createSignedUrl(profile.portrait_path, 3600);
+      portraitUrl = data?.signedUrl ?? null;
+    }
+    return { ...profile, portraitUrl };
+  }));
+
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────── */}
@@ -142,6 +156,27 @@ export default function LeadershipPage() {
           </div>
         </div>
       </section>
+
+      {additionalProfiles.length > 0 ? (
+        <section className="section-padding bg-white border-t border-[#E8E7E1]" aria-labelledby="leadership-team-heading">
+          <div className="container-content">
+            <p className="eyebrow text-[#CC1120]">Serving together</p>
+            <h2 id="leadership-team-heading" className="mt-3 font-display text-4xl text-[#1A1917]">Our leadership team</h2>
+            <div className="mt-10 grid gap-10 md:grid-cols-2">
+              {additionalProfiles.map((profile) => (
+                <article key={profile.id} className="grid gap-6 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:items-start">
+                  {profile.portraitUrl ? <div className="relative aspect-[3/4] overflow-hidden bg-[#E8E7E1]"><Image src={profile.portraitUrl} alt={profile.full_name} fill unoptimized sizes="(max-width: 640px) 100vw, 30vw" className="object-cover object-top" /></div> : null}
+                  <div>
+                    <p className="eyebrow text-[#CC1120]">{profile.role_title}</p>
+                    <h3 className="mt-2 font-display text-2xl text-[#1A1917]">{profile.full_name}</h3>
+                    {profile.biography ? <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#6B6A65]">{profile.biography}</p> : null}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {/* ── About church CTA ──────────────────────────────── */}
       <section className="section-padding-sm bg-white border-t border-[#E8E7E1]">
