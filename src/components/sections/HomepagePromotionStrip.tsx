@@ -35,9 +35,8 @@ export async function HomepagePromotionStrip() {
   if (promotion.announcement_id) {
     const { data: item } = await supabase.from("announcements")
       .select("title,slug,body,announcement_type,image_path,status,published_at,starts_at,ends_at")
-      .eq("id", promotion.announcement_id).eq("status", "published").not("published_at", "is", null).lte("published_at", now)
-      .or("starts_at.is.null,starts_at.lte." + now).or("ends_at.is.null,ends_at.gt." + now).maybeSingle();
-    if (!item) return null;
+      .eq("id", promotion.announcement_id).eq("status", "published").not("published_at", "is", null).lte("published_at", now).maybeSingle();
+    if (!item || (item.starts_at && item.starts_at > now) || (item.ends_at && item.ends_at <= now)) return null;
     const image = item.image_path ? await supabase.storage.from("church-media").createSignedUrl(item.image_path, 3600) : { data: null };
     const category = item.announcement_type === "service_change" ? "Service update" : item.announcement_type === "visiting_minister" ? "Visiting minister" : item.announcement_type === "ministry" ? "Ministry programme" : "Church announcement";
     return <section aria-label="Featured church announcement" className="relative overflow-hidden border-b border-[#E8E7E1] bg-[#F2F1EB]">
