@@ -7,7 +7,7 @@ export default async function AdminDashboardPage() {
   const { data: profile } = await supabase
     .from("staff_profiles")
     .select("display_name, role")
-    .eq("id", claims?.sub ?? "")
+    .eq("id", claims?.claims.sub ?? "")
     .maybeSingle();
 
   return (
