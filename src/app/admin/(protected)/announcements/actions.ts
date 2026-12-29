@@ -73,7 +73,7 @@ export async function updateAnnouncement(formData: FormData) {
   const values = parse(formData);
   if (!values) redirect(`/admin/announcements/${id}/edit?error=details`);
   const { supabase, userId } = await getWriter();
-  const { data: existing } = await supabase.from("announcements").select("published_at").eq("id", id).maybeSingle();
+  const { data: existing } = await supabase.from("announcements").select("published_at,image_path").eq("id", id).maybeSingle();
   if (!existing) redirect("/admin/announcements?error=missing");
   const { error } = await supabase.from("announcements").update({
     ...values,
@@ -81,6 +81,9 @@ export async function updateAnnouncement(formData: FormData) {
     updated_by: userId,
   }).eq("id", id);
   if (error) redirect(error.code === "23505" ? `/admin/announcements/${id}/edit?error=slug` : `/admin/announcements/${id}/edit?error=save`);
+  if (existing.image_path) {
+    await supabase.from("media_assets").update({ status: values.status === "draft" ? "draft" : "published" }).eq("storage_path", existing.image_path);
+  }
   revalidatePath("/admin/announcements");
   revalidatePath("/announcements");
   revalidatePath(`/announcements/${values.slug}`);
