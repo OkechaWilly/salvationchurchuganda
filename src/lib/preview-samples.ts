@@ -1,7 +1,7 @@
 export const isPreviewDeployment = process.env.VERCEL_ENV === "preview";
 
 export const PREVIEW_SAMPLE_IMAGE =
-  "https://images.unsplash.com/photo-1765947382559-93260e5d6c89?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=1800";
+  "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1800&q=80";
 
 export const PREVIEW_SAMPLE_EVENT = {
   title: "[TEST ONLY] Community Worship & Welcome Gathering",
