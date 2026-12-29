@@ -6,18 +6,27 @@ export async function HomepagePromotionStrip() {
   await connection();
   const supabase = await createClient();
   const now = new Date().toISOString();
+
   const { data: promotion } = await supabase
     .from("homepage_promotions")
-    .select("event_id, starts_at, ends_at, events!inner(id, title, slug, summary, event_type, starts_at, venue, poster_path, banner_path, status, published_at)")
+    .select("event_id")
     .eq("is_enabled", true)
     .lte("starts_at", now)
     .or("ends_at.is.null,ends_at.gt." + now)
-    .eq("events.status", "published")
-    .not("events.published_at", "is", null)
-    .lte("events.published_at", now)
+    .not("event_id", "is", null)
     .maybeSingle();
 
-  const event = promotion?.events?.[0];
+  if (!promotion?.event_id) return null;
+
+  const { data: event } = await supabase
+    .from("events")
+    .select("id, title, slug, summary, event_type, poster_path, banner_path, status, published_at")
+    .eq("id", promotion.event_id)
+    .eq("status", "published")
+    .not("published_at", "is", null)
+    .lte("published_at", now)
+    .maybeSingle();
+
   if (!event) return null;
 
   const imagePath = event.banner_path ?? event.poster_path;
