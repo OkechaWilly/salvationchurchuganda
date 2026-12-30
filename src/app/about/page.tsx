@@ -78,37 +78,30 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── Photo collage strip ───────────────────────────── */}
-      <div className="grid grid-cols-3 h-56 md:h-72">
-        {[
-          {
-            src: "/images/church/Worship2%20-.jpeg",
-            alt: "Sunday worship at Salvation Church Uganda",
-            position: "object-center",
-          },
-          {
-            src: "/images/church/COngregation_8%20-.jpeg",
-            alt: "The congregation gathered together",
-            position: "object-top",
-          },
-          {
-            src: "/images/church/Pastor%20praying%20for%20people%20-.jpeg",
-            alt: "Pastor praying for the people",
-            position: "object-center",
-          },
-        ].map((img) => (
-          <div key={img.src} className="relative overflow-hidden">
+      {/* ── Church life ─────────────────────────────────── */}
+      <section className="bg-[#1A1917] text-white">
+        <div className="container-content grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
+          <div className="relative min-h-[300px] lg:min-h-[480px] lg:col-span-7 overflow-hidden">
             <Image
-              src={img.src}
-              alt={img.alt}
+              src="/images/church/COngregation_8%20-.jpeg"
+              alt="The Salvation Church Uganda congregation gathered for worship"
               fill
-              sizes="(max-width: 768px) 33vw, 33vw"
-              className={`object-cover ${img.position}`}
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className="object-cover"
             />
-            <div className="absolute inset-0 bg-[#1A1917]/20" />
           </div>
-        ))}
-      </div>
+          <div className="lg:col-span-5 flex flex-col justify-center py-12 lg:py-16 lg:pl-14">
+            <p className="eyebrow text-[#E05A64] mb-4">Life together</p>
+            <h2 className="font-display text-3xl sm:text-4xl leading-tight">
+              Faith grows in community.
+            </h2>
+            <p className="mt-5 max-w-md text-sm leading-7 text-white/65">
+              We gather to worship, learn from Scripture, pray and encourage
+              one another as we follow Jesus in everyday life.
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* ── Values ───────────────────────────────────────── */}
       <section className="section-padding bg-white border-y border-[#E8E7E1]" aria-labelledby="values-heading">
@@ -148,18 +141,11 @@ export default function AboutPage() {
                   className="object-cover object-center"
                   sizes="(max-width: 768px) 100vw, 42vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-white/70 block mb-1">
-                    Lead Pastor
-                  </span>
-                  <p className="font-display text-xl text-white">
-                    Pastor Nijel Rawlins
-                  </p>
+                <div className="absolute bottom-0 left-0 right-0 bg-[#1A1917]/90 px-5 py-4">
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-white/65">Lead Pastor</p>
+                  <p className="font-display text-xl text-white">Pastor Nijel Rawlins</p>
                 </div>
               </div>
-              {/* Offset accent block */}
-              <div className="hidden md:block absolute -bottom-5 -right-5 w-20 h-20 bg-[#CC1120]/10 -z-10" />
             </div>
 
             {/* Text */}
