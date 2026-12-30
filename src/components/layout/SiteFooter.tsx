@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, MapPin } from "lucide-react";
+
 
 function YoutubeIcon({ size = 16, className = "" }: { size?: number; className?: string }) {
   return (
@@ -72,32 +72,18 @@ export function SiteFooter() {
               and beyond.
             </p>
 
-            {/* Contact */}
-            <div className="space-y-2.5">
-              <a
-                href={`tel:${CHURCH_CONTACT.phoneTel}`}
-                className="flex items-center gap-2.5 text-sm text-[#B0AFA9] hover:text-white transition-colors"
-                aria-label={`Phone: ${CHURCH_CONTACT.phone}`}
-              >
-                <Phone size={14} aria-hidden="true" className="text-[#CC1120] flex-shrink-0" />
+            <div className="space-y-2 text-sm text-[#B0AFA9]">
+              <a href={`tel:${CHURCH_CONTACT.phoneTel}`} className="block hover:text-white transition-colors">
                 {CHURCH_CONTACT.phone}
               </a>
-              <a
-                href={`tel:${CHURCH_CONTACT.alternatePhoneTel}`}
-                className="flex items-center gap-2.5 text-sm text-[#B0AFA9] hover:text-white transition-colors"
-                aria-label={`Phone: ${CHURCH_CONTACT.alternatePhone}`}
-              >
-                <Phone size={14} aria-hidden="true" className="text-[#CC1120] flex-shrink-0" />
-                {CHURCH_CONTACT.alternatePhone}
-              </a>
-              <span className="flex items-start gap-2.5 text-sm text-[#B0AFA9]">
-                <MapPin size={14} aria-hidden="true" className="text-[#CC1120] flex-shrink-0 mt-0.5" />
-                <span>
-                  {CHURCH_LOCATION.address}
-                  <br />
-                  {CHURCH_LOCATION.city}
-                </span>
-              </span>
+              {CHURCH_CONTACT.alternatePhone ? (
+                <a href={`tel:${CHURCH_CONTACT.alternatePhoneTel}`} className="block hover:text-white transition-colors">
+                  {CHURCH_CONTACT.alternatePhone}
+                </a>
+              ) : null}
+              <p className="max-w-xs leading-relaxed">
+                {CHURCH_LOCATION.address}, {CHURCH_LOCATION.city}
+              </p>
             </div>
 
             {/* Social */}
@@ -118,7 +104,7 @@ export function SiteFooter() {
           {/* Nav columns */}
           {FOOTER_SECTIONS.map((section) => (
             <div key={section.title}>
-              <h3 className="text-xs font-semibold tracking-widest uppercase text-[#6B6A65] mb-4 font-sans">
+              <h3 className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#8C8B85] mb-4 font-sans">
                 {section.title}
               </h3>
               <ul className="space-y-2.5" role="list">
