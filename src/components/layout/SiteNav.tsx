@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, Phone } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { NAV_LINKS, CHURCH_CONTACT } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -135,14 +135,14 @@ export function SiteNav() {
                     <Link
                       href={link.href}
                       className={cn(
-                        "relative px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors rounded-lg",
+                        "relative px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors",
                         isScrolled
                           ? isActive
                             ? "text-[#CC1120] font-extrabold"
                             : "text-stone-700 hover:text-[#CC1120]"
                           : isActive
-                            ? "text-white bg-white/15"
-                            : "text-white/90 hover:text-white hover:bg-white/10"
+                            ? "text-white"
+                            : "text-white/85 hover:text-white"
                       )}
                       aria-current={isActive ? "page" : undefined}
                     >
@@ -164,22 +164,10 @@ export function SiteNav() {
 
             {/* Desktop right CTAs */}
             <div className="hidden lg:flex items-center gap-3">
-              <a
-                href={`tel:${CHURCH_CONTACT.phoneTel}`}
-                className={cn(
-                  "flex items-center gap-1.5 text-xs font-semibold transition-colors px-2 py-1",
-                  isScrolled ? "text-stone-500 hover:text-stone-900" : "text-white/80 hover:text-white"
-                )}
-                aria-label={`Call us: ${CHURCH_CONTACT.phone}`}
-              >
-                <Phone size={13} aria-hidden="true" className="text-[#CC1120]" />
-                <span className="hidden xl:inline">{CHURCH_CONTACT.phone}</span>
-              </a>
-              
               <Link
                 href="/visit"
                 className={cn(
-                  "text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-full transition-all shadow-xs",
+                  "text-xs font-bold uppercase tracking-wider px-5 py-3 transition-colors",
                   isScrolled
                     ? "bg-[#1A1917] hover:bg-[#CC1120] text-white"
                     : "bg-white text-[#1A1917] hover:bg-stone-100"
@@ -194,7 +182,7 @@ export function SiteNav() {
               ref={menuToggleRef}
               type="button"
               className={cn(
-                "lg:hidden p-2 rounded-lg transition-colors",
+                "lg:hidden p-2 transition-colors",
                 isScrolled ? "text-stone-900 hover:bg-stone-200" : "text-white hover:bg-white/15"
               )}
               onClick={() => setIsMobileOpen((v) => !v)}
@@ -276,15 +264,14 @@ export function SiteNav() {
                       href={link.href}
                       onClick={closeMobile}
                       className={cn(
-                        "flex items-center justify-between w-full px-4 py-3.5 text-sm font-bold uppercase tracking-wider rounded-lg transition-colors duration-150",
+                        "flex items-center justify-between w-full px-4 py-4 text-sm font-semibold uppercase tracking-wider border-b border-stone-100 transition-colors duration-150",
                         isActive
-                          ? "bg-[#F5E5E7] text-[#CC1120]"
-                          : "text-stone-800 hover:text-[#CC1120] hover:bg-stone-50"
+                          ? "text-[#CC1120]"
+                          : "text-stone-800 hover:text-[#CC1120]"
                       )}
                       aria-current={isActive ? "page" : undefined}
                     >
                       <span>{link.label}</span>
-                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#CC1120]" aria-hidden="true" />}
                     </Link>
                   </li>
                 );
@@ -297,7 +284,7 @@ export function SiteNav() {
             <Link
               href="/visit"
               onClick={closeMobile}
-              className="flex items-center justify-center w-full bg-[#1A1917] hover:bg-[#CC1120] text-white font-bold uppercase tracking-wider text-xs py-3.5 px-4 rounded-full transition-colors duration-150 shadow-xs"
+              className="flex items-center justify-center w-full bg-[#1A1917] hover:bg-[#CC1120] text-white font-bold uppercase tracking-wider text-xs py-3.5 px-4 transition-colors duration-150"
             >
               Plan Your Visit
             </Link>
