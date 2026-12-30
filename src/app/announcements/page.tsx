@@ -41,11 +41,11 @@ async function AnnouncementsContent() {
   const archive = visible.filter((item) => item.status === "archived");
 
   return <main>
-    <section className="bg-[#1A1917] pb-16 pt-36 sm:pb-20 sm:pt-44">
+    <section className="bg-[#FAF9F6] pb-16 pt-36 sm:pb-20 sm:pt-44">
       <div className="container-content">
-        <p className="eyebrow text-[#E05A64]">Stay informed</p>
-        <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[0.98] text-[#FAF9F6] sm:text-6xl md:text-7xl">News &<br/><span className="italic text-white/55">announcements.</span></h1>
-        <p className="mt-6 max-w-xl text-base leading-8 text-white/65">Important updates, service information and things happening in the life of our church community.</p>
+        <p className="eyebrow text-[#CC1120]">Church news</p>
+        <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[0.98] text-[#1A1917] sm:text-6xl md:text-7xl">Announcements</h1>
+        <p className="mt-6 max-w-xl text-base leading-8 text-[#6B6A65]">Important updates, service information and things happening in the life of our church community.</p>
       </div>
     </section>
     <section className="section-padding bg-[#FAF9F6]">
