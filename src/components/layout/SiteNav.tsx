@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Phone } from "lucide-react";
 import { NAV_LINKS, CHURCH_CONTACT } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
